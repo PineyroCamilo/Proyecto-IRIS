@@ -1,0 +1,150 @@
+/* Every animation lives under [data-motion=on]. With motion off, or without
+   JavaScript, the site is complete and still. */
+[data-motion=on] {
+  & :is(.button, .chip, .arrows button, .search button) { transition: background-color var(--quick), color var(--quick), border-color var(--quick), transform var(--quick) var(--out); }
+  & :is(.button, .arrows button):active { transform: scale(.96); }
+  & .nav a::after { transition: scale 320ms var(--spring); }
+  & .header { transition: color 260ms, transform var(--move) var(--out); }
+  & .header::before { transition: background-color 260ms, opacity 260ms; }
+  & .header[data-away] { transform: translateY(-100%); }
+  & .menu summary span { transition: rotate 320ms var(--out), translate 320ms var(--out); }
+  & .menu[open] .menu-panel { animation: aperture 560ms var(--out); }
+  & .menu[open] nav li { animation: rise 520ms var(--out) calc(90ms + var(--i) * 45ms) backwards; }
+  & .lang[open] .lang-panel { animation: unfold 260ms var(--out); transform-origin: 80% 0; }
+
+  /* Hero: the flower opens petal by petal, then breathes. */
+  & .petal { transform: scale(var(--lean, 1)); animation: petal 1100ms var(--spring) calc(80ms + var(--i) * 70ms) backwards; }
+  & .bloom .petal { animation-name: petal-again; }
+  & .flower-button svg { animation: breathe 7s ease-in-out 1.600s infinite; }
+  & .orbit { animation: orbit-in 1400ms var(--out) 300ms backwards; }
+  & .satellite a { animation: pop 620ms var(--spring) 900ms backwards; }
+  & .satellite:nth-child(2) a { animation-delay: 1020ms; } & .satellite:nth-child(3) a { animation-delay: 1140ms; }
+  & .satellite a { transition: scale 300ms var(--spring); }
+  & .satellite a:hover { scale: 1.080; }
+  & .hero-title { animation: rise-title 900ms var(--out) both; }
+  & .hero-foot { animation: settle 900ms var(--out) 120ms backwards; }
+
+  & .will-reveal { opacity: 0; translate: 0 34px; }
+  & .will-reveal.is-in { opacity: 1; translate: 0; transition: opacity 560ms var(--wait, 0ms), translate 760ms var(--out) var(--wait, 0ms); }
+  & h2.will-reveal { opacity: 0; translate: none; clip-path: inset(0 0 55% 0); transform: translateY(.45em); }
+  & h2.will-reveal.is-in { opacity: 1; clip-path: inset(-.2em -.2em -.3em); transform: none; transition: opacity 320ms, clip-path 900ms var(--out), transform 900ms var(--out); }
+  & .product.will-reveal .product-art { clip-path: ellipse(20% 16% at 50% 60%); }
+  & .product.will-reveal.is-in .product-art { clip-path: ellipse(90% 90% at 50% 50%); transition: clip-path 900ms var(--out) var(--wait, 0ms); }
+
+  & .door { transition: flex-grow 620ms var(--out); }
+  & .door-scene svg { transition: scale 700ms var(--out), translate 500ms var(--out), rotate 700ms var(--out); }
+  & .door-scene svg:nth-child(3) { translate: calc(var(--mx) * 26px) calc(var(--my) * 20px); }
+  & .door-scene svg:nth-child(2) { translate: calc(var(--mx) * -18px) calc(var(--my) * -14px); }
+  & .door-norte .door-scene svg:nth-child(1) { animation: turn 60s linear infinite; }
+  & .door-norte .door-scene svg:nth-child(2) { animation: turn 44s linear infinite reverse; }
+  & .door-more { transition: opacity 300ms; }
+  & .door-patio .mark-light { animation: glow 4s ease-in-out infinite; }
+
+  & .wheel-flower { transition: transform 1s var(--spring); }
+  & .wheel-flower path { transition: fill 400ms; }
+  & .principles-list summary { transition: color var(--quick); }
+  & .principles-list summary::after { transition: scale 420ms var(--spring), background-color 300ms; }
+  & .principles-list [open] p { animation: rise 420ms var(--out); }
+
+  & .voice-slogan { transition: translate 520ms var(--out), color var(--quick); }
+  & .voices a:is(:hover, :focus-visible) .voice-slogan { translate: 26px 0; color: var(--sage); }
+  & .voices a[dir=rtl]:is(:hover, :focus-visible) .voice-slogan { translate: -26px 0; }
+  & .gateway li { animation: rise 640ms var(--out) calc(260ms + var(--i) * 70ms) backwards; }
+
+  & .product-art { transition: border-radius 420ms var(--out); }
+  & .product-art .art { transition: transform 620ms var(--out); }
+  & .art-live, & .product-hero-art .art { transform: rotateY(calc(var(--mx) * 12deg)) rotateX(calc(var(--my) * -12deg)); transition: transform 320ms var(--out); }
+  & .lost-code svg { animation: turn 26s linear infinite; }
+  & .traveller { animation: travel 14s ease-in-out infinite alternate; }
+  & [data-paused], & [data-paused] * { animation-play-state: paused !important; }
+}
+[data-hidden] * { animation-play-state: paused !important; }
+
+/* Doors widen on hover and on keyboard focus. */
+@media (min-width: 900px) {
+  .door:is(:hover, :focus-visible) { flex-grow: 1.900; }
+  @media (scripting: enabled) { .doors:has(:hover, :focus-visible) .door:not(:hover, :focus-visible) .door-more { opacity: 0; } }
+}
+.door:is(:hover, :focus-visible) .door-scene svg:nth-child(3) { scale: 1.120; }
+.door-patio:is(:hover, :focus-visible) .door-scene svg:nth-child(1) { scale: 3.500; }
+.door-patio:is(:hover, :focus-visible) .door-scene svg:nth-child(2) { scale: 2.100; }
+.door:focus-visible { outline-color: var(--carbon); }
+@media (hover: hover) {
+  .button:hover { background: color-mix(in srgb, var(--btn) 86%, var(--fg)); }
+  .button-quiet:hover { background: var(--line); }
+  .chip:hover { border-color: var(--fg); }
+  .product:hover .product-art { border-radius: 50% / 46%; }
+  .product:hover .product-name a { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--page-accent); }
+}
+
+/* What each drawing does when you look at it. */
+@media (hover: hover) {
+  [data-motion=on] :is(.product:hover, .product:focus-within) { --play: running; }
+}
+[data-motion=on] .product-hero-art { --play: running; }
+[data-motion=on] .art {
+  & .grow { animation: a-grow 3.200s ease-in-out infinite; }
+  & .bar { transform-origin: 0 50%; animation: a-bar 3.600s var(--out) calc(var(--i) * 90ms) infinite; }
+  & .hand { transform-box: view-box; transform-origin: 236px 84px; animation: turn 6s linear infinite; }
+  & .fan { transform-origin: 50% 100%; animation: a-fan 3.400s ease-in-out infinite alternate; }
+  & .key { animation: a-key 2.800s ease-in-out calc(var(--i) * 160ms) infinite; }
+  & .stack { transform-origin: 50% 100%; animation: a-wobble 1.800s ease-in-out infinite; }
+  & .speed { animation: a-speed 900ms linear infinite; }
+  & .puff { animation: a-puff 3.400s ease-in-out calc(var(--i) * 300ms) infinite; }
+  & .coin { animation: a-coin 3.200s var(--out) calc(var(--i) * 90ms) infinite; }
+  & .pill { animation: a-pill 4s ease-in-out calc(var(--i) * 140ms) infinite; }
+  & .needle { transform-origin: 10% 90%; animation: a-needle 4s ease-in-out infinite; }
+  & .ring { transform-box: view-box; transform-origin: 160px 110px; animation: a-ring 8s steps(8) infinite; }
+  & .drive { animation: a-drive 2.400s ease-in-out infinite; }
+  & .step { transform-origin: 50% 100%; animation: a-step 3.200s var(--out) calc(var(--i) * 90ms) infinite; }
+  & .roll { animation: a-roll 3.200s ease-in-out infinite alternate; }
+  & .sheet { animation: a-grow 3s ease-in-out infinite; }
+  & .turn { transform-origin: 30% 50%; animation: a-key-turn 3.200s ease-in-out infinite; }
+  & .spark { animation: glow 1.600s ease-in-out calc(var(--i) * 200ms) infinite; }
+  /* Important: the shorthands above would otherwise reset it to running. */
+  & * { animation-play-state: var(--play, paused) !important; }
+}
+
+@keyframes petal { from { transform: scale(0) rotate(-50deg); } }
+@keyframes petal-again { from { transform: scale(0) rotate(-50deg); } }
+@keyframes breathe { 50% { transform: rotate(5deg) scale(.972); } }
+@keyframes orbit-in { from { scale: .3; opacity: 0; } }
+@keyframes pop { from { scale: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } }
+@keyframes settle { from { transform: translateY(26px); } }
+@keyframes rise-title { from { transform: translateY(.45em); clip-path: inset(0 0 70% 0); } to { clip-path: inset(-.2em -.2em -.3em); } }
+@keyframes aperture { from { clip-path: ellipse(0 0 at 88% 34px); } to { clip-path: ellipse(190% 150% at 88% 34px); } }
+@keyframes unfold { from { opacity: 0; transform: scale(.9) translateY(-8px); } }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes glow { 50% { opacity: .35; } }
+@keyframes travel { from { offset-distance: 4%; } to { offset-distance: 94%; } }
+@keyframes a-grow { 50% { transform: scale(.82); } }
+@keyframes a-bar { 0%, 100% { transform: none; } 45% { transform: scaleX(.42); } }
+@keyframes a-fan { from { transform: rotate(calc(var(--i) * 3deg)); } to { transform: rotate(calc(var(--i) * 13deg)); } }
+@keyframes a-key { 50% { transform: scale(.84); } }
+@keyframes a-wobble { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3.500deg); } }
+@keyframes a-speed { from { transform: translateX(16px); opacity: 0; } 40% { opacity: 1; } to { transform: translateX(-16px); opacity: 0; } }
+@keyframes a-puff { 50% { transform: translate(9px, -9px) scale(1.180); } }
+@keyframes a-coin { 45% { transform: translateY(-9px); } }
+@keyframes a-pill { 50% { transform: translateY(14px); } }
+@keyframes a-needle { 30% { transform: rotate(-52deg); } 70% { transform: rotate(22deg); } }
+@keyframes a-ring { to { transform: rotate(360deg); } }
+@keyframes a-drive { 50% { transform: translateX(13px); } }
+@keyframes a-step { 45% { transform: scaleY(.66); } }
+@keyframes a-roll { to { transform: translate(-32px, -16px) rotate(-200deg); } }
+@keyframes a-key-turn { 40%, 60% { transform: rotate(-24deg); } }
+
+/* Page change: the next page opens like an iris. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-old(root) { animation: 420ms linear both vt-hold; }
+::view-transition-new(root) { animation: 560ms cubic-bezier(.3, .7, .2, 1) both vt-open; }
+::view-transition-group(*) { animation-duration: 460ms; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+/* While cards are sorted only they animate, and the next click goes through. */
+[data-shuffle] { view-transition-name: none; }
+[data-shuffle] .header { view-transition-name: none; }
+[data-shuffle]::view-transition { pointer-events: none; }
+[data-motion=off]::view-transition-old(*), [data-motion=off]::view-transition-new(*), [data-motion=off]::view-transition-group(*) { animation: none; }
+@keyframes vt-hold { to { opacity: 1; } }
+@keyframes vt-open { from { clip-path: ellipse(0 0); } to { clip-path: ellipse(95% 76%); } }
