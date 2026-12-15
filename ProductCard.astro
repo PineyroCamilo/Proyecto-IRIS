@@ -1,0 +1,29 @@
+---
+import type { Product } from '../content/catalog';
+import { brandName, productHref, productName, t } from '../i18n';
+import type { Locale } from '../i18n/locales';
+import { toneOf } from '../lib/tone';
+import ProductArt from './ProductArt.astro';
+interface Props { locale: Locale; product: Product; heading?: 'h2' | 'h3'; layout?: 'card' | 'row'; showBrand?: boolean; search?: boolean }
+const { locale, product, heading: Heading = 'h3', layout = 'card', showBrand = true, search = false } = Astro.props;
+const d = t(locale);
+const copy = d.products[product.slug];
+const name = productName(locale, product);
+const haystack = search
+  ? [name, copy.tagline, copy.summary, ...copy.uses, brandName(product.brand), d.types[product.type]].join(' ').toLocaleLowerCase()
+  : undefined;
+---
+<article
+  class:list={['product', `product-${layout}`, `tone-${toneOf[product.brand]}`]}
+  data-brand={product.brand} data-type={product.type} data-status={product.status} data-slug={product.slug} data-search={haystack}
+>
+  <div class="product-art"><ProductArt slug={product.slug} /></div>
+  <div class="product-text">
+    <Heading class="product-name"><a href={productHref(locale, product)}>{name}</a></Heading>
+    <p class="product-tagline">{copy.tagline}</p>
+    <p class="product-meta">
+      <span class:list={['status', `status-${product.status}`]}>{d.status[product.status]}</span>
+      <span>{showBrand ? brandName(product.brand) : d.types[product.type]}</span>
+    </p>
+  </div>
+</article>

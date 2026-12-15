@@ -1,0 +1,32 @@
+---
+// Geometry measured on docs/references/iris.jpeg: eight equal petals around a
+// pupil, the whole figure stretched 1.25:1 so it reads as flower and as eye.
+interface Props { class?: string; petals?: boolean }
+const { class: className = '', petals = false } = Astro.props;
+const angles = [0, 45, 90, 135, 180, 225, 270, 315];
+---
+<svg class:list={['iris-mark', className]} viewBox="-110 -88 220 176" aria-hidden="true" focusable="false">
+  <g transform="scale(1.25 1)">
+    {petals && (
+      <mask id="pupil-live" maskUnits="userSpaceOnUse" x="-120" y="-120" width="240" height="240">
+        <rect x="-120" y="-120" width="240" height="240" fill="#fff" />
+        <circle class="pupil" r="25" fill="#000" />
+      </mask>
+    )}
+    {petals ? (
+      <g mask="url(#pupil-live)">
+        {angles.map((a, i) => (
+          <g transform={`rotate(${a})`}>
+            <g class="petal" style={`--i:${i}`} data-petal={a}>
+              <ellipse cy="-50" rx="17" ry="36" fill="currentColor" />
+            </g>
+          </g>
+        ))}
+      </g>
+    ) : (
+      <g fill="currentColor">
+        {angles.map((a) => <path transform={`rotate(${a})`} d="M-9.600-23.100C-14.200-29.500-17-39.200-17-50c0-19.900 7.600-36 17-36s17 16.100 17 36c0 10.800-2.800 20.500-7.400 26.900A25 25 0 0 0-9.600-23.100Z" />)}
+      </g>
+    )}
+  </g>
+</svg>

@@ -1,0 +1,9 @@
+---
+import { href, t } from '../i18n';
+import type { Locale } from '../i18n/locales';
+interface Props { locale: Locale; items: { label: string; path: string }[] }
+const { locale, items } = Astro.props;
+---
+<nav class="breadcrumb" aria-label={t(locale).nav.breadcrumb}>
+  <ol role="list">{items.map((i) => <li><a href={href(locale, i.path)}>{i.label}</a></li>)}</ol>
+</nav>

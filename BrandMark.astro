@@ -1,0 +1,26 @@
+---
+// Symbols redrawn from docs/references/brands.jpeg. The Piñeyro Autos car is the
+// provisional one in that reference; replace it when the official logo arrives.
+import type { BrandId } from '../content/catalog';
+interface Props { brand: BrandId; class?: string }
+const { brand, class: className = '' } = Astro.props;
+---
+{brand === 'open-patio' && (
+  <svg class:list={['brand-mark', className]} viewBox="0 0 120 70" aria-hidden="true" focusable="false">
+    <path fill="currentColor" d="M5 64V10q0-4 4-4h102q4 0 4 4v54h-11V17H16v47zM37 64V28q0-4 4-4h38q4 0 4 4v36H72V35H48v29z" />
+    <ellipse class="mark-light" cx="60" cy="18" rx="6.500" ry="3.600" fill="var(--mark-light, #c18b51)" />
+  </svg>
+)}
+{brand === 'buen-norte' && (
+  <svg class:list={['brand-mark', className]} viewBox="0 0 120 70" aria-hidden="true" focusable="false">
+    <path fill="currentColor" fill-rule="evenodd" d="M60 1 79 25 119 35 79 45 60 69 41 45 1 35 41 25ZM60 27.500c-7.500 0-13.500 3.400-13.500 7.500S52.500 42.500 60 42.500 73.500 39.100 73.500 35 67.500 27.500 60 27.500Z" />
+  </svg>
+)}
+{brand === 'pineyro-autos' && (
+  <svg class:list={['brand-mark', className]} viewBox="0 0 120 70" aria-hidden="true" focusable="false">
+    <g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M33 29 39 12q2-6 8-6h26q6 0 8 6l6 17M29 29h62q6 0 6 6v17q0 4-4 4H27q-4 0-4-4V35q0-6 6-6ZM31 58v6M89 58v6M18 20l9 7M102 20l-9 7" />
+      <path d="M38 42h.1M82 42h.1" stroke-width="8" />
+    </g>
+  </svg>
+)}

@@ -1,0 +1,50 @@
+---
+import { href, t } from '../i18n';
+import { locales, type Locale } from '../i18n/locales';
+import IrisMark from './IrisMark.astro';
+import LanguageList from './LanguageList.astro';
+interface Props { locale: Locale; path: string; tone: string; current: string | null }
+const { locale, path, tone, current } = Astro.props;
+const d = t(locale);
+const links = [
+  { label: d.nav.home, path: '' },
+  { label: d.nav.brands, path: 'brands/' },
+  { label: d.nav.products, path: 'products/' },
+  { label: d.nav.about, path: 'about/' },
+  { label: d.nav.contact, path: 'contact/' },
+];
+// "page" for the page itself, "true" for the section that contains it.
+const state = (p: string) => (current === null ? undefined : current === p ? 'page' : p !== '' && current.startsWith(p) ? 'true' : undefined);
+---
+<header class="header" data-header data-tone={tone}>
+  <a class="logo" href={href(locale)} aria-label={d.nav.logo}>
+    <IrisMark />
+    <span aria-hidden="true">IRIS</span>
+  </a>
+  <nav class="nav" aria-label={d.nav.main}>
+    <ul role="list">
+      {links.map((l) => <li><a href={href(locale, l.path)} aria-current={state(l.path)}>{l.label}</a></li>)}
+    </ul>
+  </nav>
+  <details class="lang" data-popover>
+    <summary aria-label={`${d.nav.language}: ${locales[locale].name}`}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.600"><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3.500 9h17M3.500 15h17" /></g></svg>
+      <span>{locales[locale].name}</span>
+    </summary>
+    <div class="lang-panel"><LanguageList locale={locale} path={path} /></div>
+  </details>
+  <details class="menu" data-menu>
+    <summary aria-label={d.nav.openMenu} data-open={d.nav.openMenu} data-close={d.nav.closeMenu}><span></span><span></span></summary>
+    <div class="menu-panel">
+      <nav aria-label={d.nav.main}>
+        <ul role="list">
+          {links.map((l, i) => <li style={`--i:${i}`}><a href={href(locale, l.path)} aria-current={state(l.path)}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+      <div class="menu-lang">
+        <p>{d.nav.chooseLanguage}</p>
+        <LanguageList locale={locale} path={path} />
+      </div>
+    </div>
+  </details>
+</header>
