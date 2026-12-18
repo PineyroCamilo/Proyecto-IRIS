@@ -1,3 +1,5 @@
+> **Archivo histórico de IRIS V2.** Esta rama conserva la entrega anterior. La vista previa fue retirada. No usar esta rama para despliegues automáticos. La versión vigente está pendiente de identificar.
+
 # IRIS
 
 Dos proyectos separados, con despliegues separados.
