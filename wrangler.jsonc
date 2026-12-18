@@ -1,39 +1,7 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "iris-control-center",
-  "main": "./worker/index.ts",
-  "compatibility_date": "2026-12-15",
-  "compatibility_flags": ["nodejs_compat"],
-  "upload_source_maps": true,
-  "assets": {
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
-  },
-  "vars": {
-    "APP_ENV": "production",
-    "DEV_AUTH_EMAIL": "",
-    "CF_ACCESS_TEAM_DOMAIN": "",
-    "CF_ACCESS_AUD": "",
-    "SYNC_LOOKBACK_DAYS": "7",
-    "HEALTHCHECK_TIMEOUT_MS": "8000"
-  },
-  "secrets": {
-    "required": ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REFRESH_TOKEN"]
-  },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "iris-control-center",
-      "database_id": "00000000-0000-0000-0000-000000000000",
-      "migrations_dir": "./migrations"
-    }
-  ],
-  "observability": {
-    "enabled": true,
-    "logs": { "enabled": true, "head_sampling_rate": 1 },
-    "traces": { "enabled": true, "head_sampling_rate": 0.1 }
-  },
-  "triggers": {
-    "crons": ["15 6 * * *"]
-  }
+ "name": "iris-corporativa",
+ "compatibility_date": "2026-06-01",
+ "workers_dev": true,
+ "main":"worker.js",
+ "assets": {"binding":"ASSETS","directory": "./generado/preview/iris-public/dist"}
 }

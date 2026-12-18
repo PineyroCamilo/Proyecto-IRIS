@@ -1,0 +1,55 @@
+---
+import IrisMark from '../../components/IrisMark.astro';
+import { brandIds } from '../../content/catalog';
+import { brandHref, brandName, href, localePaths, t } from '../../i18n';
+import type { Locale } from '../../i18n/locales';
+import Base from '../../layouts/Base.astro';
+import { PETAL } from '../../lib/botany';
+import { toneOf } from '../../lib/tone';
+
+export const getStaticPaths = localePaths;
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = t(locale);
+const a = d.about;
+// Each statement leads to the page where it can be verified.
+const proof = [
+  { path: 'products/', label: d.nav.products },
+  { path: 'privacy/', label: d.footer.privacy },
+  { path: 'accessibility/', label: d.footer.accessibility },
+];
+---
+<Base locale={locale} path="about/" title={a.title} description={a.lead} tone="sage">
+  <section class="about-hero tone-sage" data-tone="sage">
+    <div class="about-flower" aria-hidden="true" data-scrub><IrisMark /></div>
+    <h1>{a.heading}</h1>
+    <p class="lead">{a.lead}</p>
+  </section>
+  <section class="section split tone-ivory" data-tone="ivory">
+    <h2>{a.storyTitle}</h2>
+    <div>
+      {a.story.map((p) => <p class="big">{p}</p>)}
+      <a class="link" href={href(locale, 'brands/')}>{a.cta}</a>
+    </div>
+  </section>
+  <section class="anatomy tone-carbon" data-tone="carbon">
+    <div class="anatomy-figure">
+      <svg viewBox="-110 -88 220 176" aria-hidden="true" focusable="false"><g transform="scale(1.25 1)">
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((r) => <path class={r === 0 ? 'of-patio' : r === 90 ? 'of-norte' : r === 180 ? 'of-autos' : undefined} d={PETAL} transform={`rotate(${r})`} />)}
+      </g></svg>
+      <ul role="list">
+        {brandIds.map((b) => <li class={`by-${toneOf[b]}`}><a href={brandHref(locale, b)}>{brandName(b)}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h2>{a.nameTitle}</h2>
+      <p class="big">{a.nameText}</p>
+    </div>
+  </section>
+  <section class="section checks tone-ivory" data-tone="ivory">
+    <h2>{a.checkTitle}</h2>
+    <ul role="list">
+      {a.checks.map((v, i) => <li><h3>{v.name}</h3><p>{v.text}</p><a class="link" href={href(locale, proof[i]!.path)}>{proof[i]!.label}</a></li>)}
+    </ul>
+  </section>
+</Base>

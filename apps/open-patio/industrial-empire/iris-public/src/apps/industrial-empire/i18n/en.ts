@@ -1,0 +1,110 @@
+import type { BuildingId, Family, GoodId, LineId, TechId } from '../core/data';
+
+type Pair = [name: string, text: string];
+const buildings: Record<BuildingId, Pair> = {
+  sawmill: ['Sawmill', 'Turns trunks into planks.'],
+  kiln: ['Brickworks', 'Fires clay into bricks.'],
+  joinery: ['Joinery', 'Makes furniture from planks.'],
+  mine: ['Mine', 'Brings ore up from the hill.'],
+  foundry: ['Foundry', 'Melts ore into steel.'],
+  machineshop: ['Machine shop', 'Cuts steel into parts.'],
+  quarry: ['Quarry', 'Digs the sand that glass needs.'],
+  glassworks: ['Glassworks', 'Blows and rolls glass.'],
+  cableworks: ['Cable works', 'Draws metal into cable.'],
+  electronics: ['Electronics plant', 'Assembles circuits.'],
+  motorworks: ['Motor works', 'Winds electric motors.'],
+  assembly: ['Tram factory', 'Puts trams on their rails.'],
+  robotics: ['Robotics', 'Builds robots that help with the work.'],
+  dock: ['Loading yard', 'Its trucks sell whatever is spare.'],
+  warehouse: ['Warehouse', 'Keeps every material.'],
+  housing: ['Housing', 'Room for more people.'],
+  lab: ['Technical office', 'Where the ideas for new methods come from.'],
+  power: ['Power station', 'Wind and sun for the machines.'],
+};
+const goods: Record<GoodId, string> = { planks: 'planks', bricks: 'bricks', ore: 'ore', sand: 'sand', furniture: 'furniture', steel: 'steel', glass: 'glass', parts: 'parts', cable: 'cable', circuits: 'circuits', motors: 'motors', trams: 'trams', robots: 'robots' };
+const techs: Record<TechId, Pair> = {
+  blades: ['Hardened blades', 'Planks and furniture ×2'],
+  handling: ['Better hand tools', 'Work by hand ×3'],
+  pallets: ['Pallets', 'Trucks carry ×2'],
+  metallurgy: ['Metallurgy', 'Opens the machine shop'],
+  shifts: ['Overlapping shifts', 'Every workshop +25%'],
+  grid: ['Electric grid', 'Opens the power station: machines with current work up to 50% faster'],
+  tempering: ['Tempering', 'Ore, steel and parts ×2'],
+  optics: ['Glass chemistry', 'Opens the quarry and the glassworks'],
+  nightshift: ['Night watch', 'Works 8 hours while you are away'],
+  conductors: ['Conductors', 'Opens the cable works'],
+  belts: ['Double belts', 'Every workshop +30%'],
+  catalogue: ['Printed catalogue', 'Prices +25%'],
+  electronics: ['Printed circuits', 'Opens the electronics plant'],
+  rail: ['Railway', 'Sales ×3, with a train'],
+  magnetism: ['Electromagnetism', 'Opens the motor works'],
+  turbines: ['Large turbines', 'Electricity ×3'],
+  cleanroom: ['Clean room', 'Glass and circuits ×2'],
+  longnight: ['Remote control', 'Works 14 hours while you are away'],
+  assembly: ['Assembly line', 'Opens the tram factory'],
+  quality: ['Quality seal', 'Prices +50%'],
+  servo: ['Servomotors', 'Motors and trams ×2'],
+  robotics: ['Robotics', 'Opens the robotics plant'],
+  automation: ['Full automation', 'Every workshop ×2'],
+  darkfactory: ['Lights-out factory', 'Works 24 hours while you are away'],
+  standards: ['Common standards', 'Every workshop ×2'],
+};
+const lines: Record<LineId, Pair> = {
+  craft: ['Craft', 'Every workshop +25%'],
+  trade: ['Trade', 'Prices +15%'],
+  knowledge: ['Knowledge', 'Ideas +30%'],
+  logistics: ['Logistics', 'Trucks and electricity +20%, storage +15%'],
+  headstart: ['Head start', 'One more workshop already running in each new park'],
+  rest: ['Continuity', 'Works 2 more hours while you are away'],
+};
+const families: Record<Family, Pair> = {
+  wood: ['Timber', 'planks and furniture'],
+  mineral: ['Mineral', 'bricks, sand and glass'],
+  metal: ['Metal', 'ore, steel and parts'],
+  tech: ['Machines', 'from cable to robots'],
+};
+
+export const en = {
+  meta: { title: 'Industrial Empire: start with one workshop', description: 'An incremental game about turning an empty field into an industrial city. Free, in the browser, with no account.' },
+  buildings, goods, techs, lines, families,
+  places: ['the cottages', 'the school', 'the bakery', 'the theatre', 'the row houses', 'the riverside flats', 'the square', 'the market', 'the guest house', 'the town hall', 'the bookshop', 'the planetarium', 'the fishers’ houses', 'the student residence', 'the botanical garden', 'the boathouse', 'the nursery', 'the hospital', 'the pharmacy', 'the concert hall', 'the co-operative homes', 'the tower flats', 'the playground', 'the tram stop'],
+  units: { d: 'd', h: 'h', m: 'min', s: 's', perMin: '{n} per minute', perSec: '{n} per second' },
+  ui: {
+    preview: 'Test version', canvas: 'The factory. Use the arrow keys to move, plus and minus to zoom. Every building is also in the Plant list.',
+    money: 'Capital', ideas: 'Ideas', income: '+{n}/s', back: 'Back to Open Patio', noscript: 'Industrial Empire needs JavaScript to run in this browser.',
+    plant: 'Plant', store: 'Store', research: 'Research', orders: 'Orders', company: 'Company', settings: 'Settings', close: 'Close', zoomIn: 'Zoom in', zoomOut: 'Zoom out', home: 'Go to the start',
+    sell: 'Sell {n}', sellNothing: 'Nothing to sell yet',
+  },
+  goal: {
+    tap: 'Tap the sawmill to cut planks', sell: 'Sell the planks', hire: 'Hire someone for the sawmill: it will work by itself', dock: 'Build the loading yard: the trucks will sell by themselves', belt: 'Put a belt in the sawmill: planks will reach the store by themselves',
+    build: 'Build: {b}', crew: '{b} has nobody working', order: 'An order is ready: {p}', tech: 'You can research: {t}', link: 'Join {a} and {b} by cableway', beltFor: 'Add a belt: {b}', milestone: '{b}: {n} more levels double its output', found: 'The park is ready to be handed over', saving: 'Next: {b}',
+  },
+  b: {
+    level: 'Level {n}', build: 'Build', upgrade: 'Expand {n} levels', upgrade1: 'Expand 1 level', max: 'Maximum level', next: 'At level {n}, output doubles', nextStage: 'At level {n}, the building grows', by1: '1', by10: '10', byNext: 'To ×2', byMax: 'Max',
+    run: 'Working at {n}%', idle: 'Nobody works here yet', short: 'Waiting for {g}', full: 'The store has no room for more {g}', pile: 'The yard is full: carry the {g} to the store',
+    work: 'Make {n} by hand', haul: 'Carry {n} to the store', crew: 'People', crewOf: '{a} of {b}', hire: 'Hire', bring: 'Bring someone from {b}', noBeds: 'There is no room for more people: expand the housing', crewFull: 'The crew is complete',
+    belt: 'Belt to the store', beltText: 'Carries everything without anyone’s help', link: 'Cableway from {b}', linkText: '+25% output', installed: 'Installed', buy: 'Install',
+    power: 'Electricity', powerText: 'Runs {n}% faster', powerOff: 'From level 10 it can use electricity', makes: 'Makes', needs: 'Uses', outside: 'In the yard',
+    trucks: 'Trucks take {n} per second', truckNow: 'Send a truck now', truckEmpty: 'There is nothing spare to sell', beds: '{a} of {b} places taken', bedsNext: '3 more places with each level', holds: 'Keeps {t} of production of each material', ideasRate: '{n} ideas per second', labNeeds: 'It needs someone inside to have ideas', supply: 'Makes {a} of the {b} the machines ask for', supplyNone: 'No machine asks for electricity yet: they do from level 10',
+  },
+  store: { title: 'Store', lead: 'What to do with each material', auto: 'Automatic', sell: 'Sell all', keep: 'Keep', autoText: 'Automatic sells what the workshops and orders don’t need.', empty: 'Nothing here yet' },
+  research: { title: 'Research', lead: 'Ideas come from the technical office and from orders.', go: 'Research', later: 'Later', needs: 'After {t}', done: 'Already known', none: 'Everything is known. The rest is up to the factory.', office: 'Build the technical office to have ideas all the time.' },
+  orders: { title: 'Orders from the town', lead: 'They don’t expire. Each one delivered raises a building across the river.', closed: 'The town will send orders once it sees smoke from the brickworks.', line: '{n} {g}', for: 'For {p}', deliver: 'Deliver', swap: 'Change it', have: '{a} of {b}', pay: 'Pays {a} and {b} ideas', next: 'The next one arrives in {t}', town: 'The town has {n} buildings thanks to your factory.', see: 'See the town', grown: 'Extension of {p}' },
+  company: {
+    title: 'Company', hand: 'Hand the park over to the town', handText: 'The town keeps this park running and the company starts another on open ground. Buildings, capital and research stay here. Patents, investments, trades and the town stay with you.', now: 'Today you would register {n} patents', notYet: 'You need to have earned {n} in this park and have an electronics plant.', progress: '{a} of {b} earned', choose: 'What will the next park specialise in? Its output will be ×2.', confirm: 'Hand over and start again', mastery: 'Trade learnt: +{n}%',
+    patents: 'Patents', patentsText: 'Each one not invested adds 2% to every workshop.', have: '{n} available', invest: 'Invest {n}', level: 'Level {n}', parks: 'Parks handed over', trade: 'This park specialises in: {f}', stats: 'So far', made: 'Units made', orders: 'Orders delivered', hired: 'People hired', played: 'Time in operation', total: 'Earned in total', top: 'Complete',
+  },
+  set: {
+    title: 'Settings', sound: 'Sounds', music: 'Music', motion: 'Animations', battery: 'Save battery', batteryText: 'Fewer frames and no nightfall', cycle: 'Day and night', large: 'Larger text', language: 'Language',
+    game: 'Saved game', saved: 'Saved {t} ago', justNow: 'Saved just now', noSave: 'This browser doesn’t allow saving. Export the game before closing.', export: 'Export', import: 'Import', copy: 'Copy', copied: 'Copied', file: 'Save as a file', paste: 'Paste here the text of a saved game, or choose its file', choose: 'Choose file', load: 'Load this game', loadText: 'It will replace the current one.', reset: 'Start from scratch', resetText: 'The whole game is erased: park, patents and town. It can’t be undone. Type {w} to confirm.', resetWord: 'ERASE', resetDo: 'Erase everything', cancel: 'Cancel', rescued: 'A damaged save was found. Its text is kept here in case it’s useful.', about: 'Everything is calculated and saved on this device. Nothing is sent.', privacy: 'Privacy', credits: 'Drawings, music and sounds made for this game.',
+    bad: { empty: 'There is no text to load.', format: 'That text isn’t an Industrial Empire game.', damaged: 'The text is incomplete or altered. Copy it whole again.', newer: 'This game comes from a newer version. Reload the page and try again.' },
+  },
+  away: { title: 'The factory kept going', gone: 'You were away for {t}.', limit: 'It worked the {t} it can manage alone. Research can extend them.', earned: 'Sold', ideas: 'Ideas', made: 'Made', nothing: 'Nobody was at work, so nothing was made. Hire someone and it will go on without you.', go: 'Go on', clock: 'This device’s clock has changed. Production goes on from now, and nothing was lost.', backup: 'The last save was damaged, so the previous one was opened.', damaged: 'The save couldn’t be read. Its text is kept in Settings.', other: 'The game is open in another tab. It goes on there.', here: 'Play here' },
+  tut: { short: "Skip", stay: "Stay on the map", step: "First steps: {a} of {b}", skip: "Skip the first steps", done: "Done", ideas: "+{n} ideas", wait: "Goods for an order: {a} of {b}", foot: "This lesson is on foot", go: "Walk the floor", end: "First steps complete. The factory is up and running", lessons: [{ t: "Look around", k: "Click and move the mouse", p: "Slide your right thumb across the screen", m: "" },{ t: "Walk to the sawmill", k: "W, A, S and D to walk. The arrow shows the way", p: "Left thumb to walk. The arrow shows the way", m: "" },{ t: "Cut planks by hand", k: "Look at the sawmill and press E", p: "Look at the sawmill and tap the yellow button", m: "Tap the sawmill" },{ t: "Land a perfect strike", k: "Press E when the needle is on the gold", p: "Tap the button when the needle is on the gold", m: "" },{ t: "Chain three perfect strikes", k: "Follow the needle: each strike in a row pays more", p: "Follow the needle: each strike in a row pays more", m: "" },{ t: "Sell the planks", k: "Click Sell, at the top", p: "Tap Sell, at the top", m: "Tap Sell, at the top" },{ t: "Hire the first person", k: "At the sawmill, Q opens the board. Then Hire", p: "At the sawmill, tap Open the board. Then Hire", m: "Tap the sawmill, then Hire" },{ t: "Build the loading yard", k: "Go to the marked plot and press E", p: "Go to the marked plot and tap Build", m: "Tap the marked plot, then Build" },{ t: "Build the brickworks", k: "Go to the marked plot and press E", p: "Go to the marked plot and tap Build", m: "Tap the marked plot, then Build" },{ t: "Give the sawmill a belt", k: "Q at the sawmill opens the board. Then install the belt", p: "Open the sawmill’s board and install the belt", m: "Tap the sawmill and install the belt" },{ t: "Take an order by truck", k: "Press E by the truck. W, A, S and D to drive; follow the lights", p: "Tap the button by the truck and drive with your left thumb", m: "" },{ t: "Pet the cat", k: "It wanders the factory. Press E beside it", p: "It wanders the factory. Tap the button beside it", m: "" }] },
+  ctl: { invert: "Invert vertical look", road: "Back to the road" },
+  camp: {"step": "Chapter {c}: {t} · {a} of {b}", "hide": "Hide", "show": "Show", "give": "Hand over", "none": "Nothing in the warehouse for it yet", "first": "This work needs a workshop running, with someone in it: {b}", "chapter": "Chapter {c} complete: +5% production for good", "endT": "The industrial city", "endP": "From a single sawmill to a city that runs on its own. The story is over; the factory keeps going for as long as you want.", "played": "Time played", "parks": "Parks handed over", "orders": "Orders filled", "earned": "Earned in total", "go": "Keep playing", "works": {"fence": "The town fence", "school": "The school", "bridge": "The river bridge", "station": "The railway station", "market": "The covered market", "lights": "Street lights", "hospital": "The hospital", "tramway": "The tram line", "depot": "The tram depot", "port": "The river port", "tower": "The clock tower", "city": "The industrial city"}, "aim": {"build": "Build: {b}", "level": "{b} to level {n}", "every": "Every workshop at level {n}", "crew": "{n} people at work", "belts": "{n} workshops with a belt", "links": "{n} cableways", "techs": "{n} research projects done", "tech": "Research: {t}", "town": "{n} buildings in the town", "parks": "Hand over the park", "parksN": "{n} parks handed over", "orders": "Fill {n} orders"}, "how": {"level": "Open its board and buy levels", "every": "Raise the workshops that are behind", "crew": "Hire from each board; housing makes room", "belts": "The belt is bought from each workshop board", "links": "A cableway joins two workshops of the same chain", "techs": "In Research, with ideas from the technical office", "tech": "In Research", "town": "Each order filled raises a building", "parks": "In Company, once the electronics plant stands", "orders": "In Orders, or driving the truck", "give": "Hand over from the warehouse: {list}"}, "chapters": [{"t": "The first yard", "p": "The town has noticed the sawmill. It wants more of everything."}, {"t": "The workshop", "p": "With furniture and bricks the town can open a school."}, {"t": "Iron and steam", "p": "The river needs a bridge, and a bridge needs steel."}, {"t": "Precision", "p": "A railway is coming. It will need parts, glass and a station."}, {"t": "Glass", "p": "The town wants a covered market full of light."}, {"t": "Current", "p": "Cable and circuits will light the streets."}, {"t": "Second wind", "p": "A new park, and a hospital waiting for materials."}, {"t": "Motors", "p": "Trams will cross the town, if someone builds them."}, {"t": "Robots", "p": "Machines that help make machines."}, {"t": "The industrial city", "p": "The last works: a tower and a city that runs on its own."}]},
+  feats: { title: 'Feats', note: 'Each one adds 2% to production for good, in the next parks too.', total: '{a} of {b}: +{n}% production', done: 'Done', got: 'Feat: {f}. {a} of {b}', of: { perfect: 'Land {n} perfect strikes', streak: 'Chain {n} perfect strikes', drives: 'Deliver orders by truck: {n}', clean: 'Deliver with the load intact: {n}', fast: 'Deliver on time: {n}', rides: 'Ride the cableway: {n}', tuned: 'Tune up workshops: {n}', plans: 'Find plans: {n}', parcels: 'Open parcels: {n}', pets: 'Pet the cat: {n}', built: 'Have {n} buildings standing', top: 'Take a building to level {n}', hired: 'Hire people: {n}', town: 'Raise buildings in the town: {n}', made: 'Produce {n} units', parks: 'Hand over parks: {n}', school: "Complete the first steps", story: "Finish {n} chapters of the story" } },
+  walk: { drive: 'Drive the truck', take: 'Take the order: {p}', back: 'Back to the yard', exit: 'Get off', ride: 'Ride the cableway: {b}', parcel: 'Open the parcel', pet: 'Pet the cat', leads: 'The cat wants to show something', loaded: 'Loaded: {p}. The lights show the way', lacks: 'There are no longer enough goods for this order', parcelMoney: 'Inside the parcel: {n}', parcelIdeas: 'Inside the parcel: {n} ideas', trips: ['Delivered: {p}. Paid: {n}', 'Good delivery: {p}, in {t}. Paid: {n}', 'Perfect delivery: {p}, all in one piece and in {t}. Double pay: {n}'], enter: 'Walk the floor', map: 'See the map', canvas: 'The factory on foot. W, A, S and D walk; the arrows turn and advance; E uses what is in front and Q opens its board. Everything is also in the Plant list.', look: 'Click to look around', go: 'walk', run: 'run', use: 'use', board: 'Board', open: 'Open the board', jump: 'Jump', thumbs: 'Left thumb to walk, right thumb to look', goal: 'Cut planks: strike when the needle is on the gold', missing: '{n} short', tune: 'Tune up', call: 'Asking for a tune-up: {b}', tuned: '{b}: 50% more output for {t}', plan: 'Pick up the plan', planGot: 'Plan found: {n} ideas. {a} of {b} in this park', meters: '{n} m', turn: 'Look speed', slow: 'Slow', mid: 'Normal', fast: 'Fast', none: 'This browser can’t show the walk. The game goes on in the map.' },
+  say: { built: 'Built: {b}', grown: '{b} grows', tech: 'Researched: {t}', delivered: 'Delivered: {p}', founded: 'A new park begins', stalled: '{b} is waiting for {g}' },
+};
+export type Text = typeof en;

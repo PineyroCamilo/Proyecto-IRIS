@@ -1,0 +1,123 @@
+/* Every animation lives under [data-motion=on]. With motion off, or without
+   JavaScript, the site is complete and still. */
+[data-motion=on] {
+  & :is(.button, .drop a, .drop label) { transition: background-color var(--quick), color var(--quick), border-color var(--quick), transform var(--quick) var(--out); }
+  & .button:active { transform: scale(.96); }
+  & .nav a::after { transition: scale 320ms var(--out); }
+  & .header { transition: color 260ms, transform var(--move) var(--out); }
+  & .header::before { transition: background-color 260ms, opacity 260ms; }
+  & .header[data-away] { transform: translateY(-100%); }
+  & .menu summary span { transition: rotate 320ms var(--out), translate 320ms var(--out); }
+  & .menu[open] .menu-panel { animation: aperture 520ms var(--out); }
+  & .menu[open] nav li { animation: rise 520ms var(--out) calc(90ms + var(--i) * 45ms) backwards; }
+  & details[open] > .drop { animation: unfold 340ms var(--out); }
+  & .chevron { transition: rotate 260ms var(--out); }
+
+  /* Hero: the flower opens once, slowly, and then barely breathes. */
+  & .petal { transform: scale(var(--lean, 1)); animation: petal 1700ms var(--out) calc(60ms + var(--i) * 60ms) backwards; }
+  & .bloom .petal { animation-name: petal-again; }
+  & .flower-button svg { animation: breathe 14s ease-in-out 2.400s infinite; }
+  & .hero-title { animation: settle 1200ms var(--out) backwards; }
+  & .hero-foot { animation: settle 1200ms var(--out) 90ms backwards; }
+
+  & .sway { animation: sway 9s ease-in-out calc(var(--i) * -1.300s) infinite alternate; }
+  /* The big leaves stay still: redrawing them while scrolling costs too much. */
+  & .land-garden .sway { animation: none; }
+  & .hero-plant svg { animation: grow 1900ms var(--out) backwards; transform-origin: 50% 100%; }
+  & .piece .art { transform: translateY(calc((.5 - var(--p)) * 36px)); }
+
+  & .will-reveal { opacity: 0; translate: 0 14px; }
+  & .will-reveal.is-in { opacity: 1; translate: 0; transition: opacity 900ms var(--soft) var(--wait, 0ms), translate 1100ms var(--out) var(--wait, 0ms); }
+
+  & .voice-slogan { transition: translate 520ms var(--out), color var(--quick); }
+  & .voices a:is(:hover, :focus-visible) .voice-slogan { translate: 8px 0; }
+  & .chorus a { transition: color 420ms, translate 620ms var(--out); }
+  & .chorus a:is(:hover, :focus-visible) { translate: 6px 0; }
+  & .chorus a[dir=rtl]:is(:hover, :focus-visible) { translate: -6px 0; }
+  & .voices a[dir=rtl]:is(:hover, :focus-visible) .voice-slogan { translate: -8px 0; }
+  & .gateway li { animation: rise 640ms var(--out) calc(260ms + var(--i) * 70ms) backwards; }
+
+  & .art-live, & .product-hero-art .art { transform: rotateY(calc(var(--mx) * 12deg)) rotateX(calc(var(--my) * -12deg)); transition: transform 320ms var(--out); }
+  & .lost-code svg { animation: turn 26s linear infinite; }
+  & [data-paused], & [data-paused] * { animation-play-state: paused !important; }
+}
+[data-hidden] * { animation-play-state: paused !important; }
+
+@media (hover: hover) {
+  .button:hover { background: color-mix(in srgb, var(--btn) 86%, var(--fg)); }
+  .chorus a:hover { color: var(--carbon); }
+  .piece:hover h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
+  .link:hover { text-decoration-color: currentColor; }
+  .button-quiet:hover { background: var(--line); }
+  :is(.entry, .door):hover h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
+}
+
+/* What each drawing does when you look at it. */
+@media (hover: hover) {
+  [data-motion=on] :is(.entry, .door, .route li, .piece):is(:hover, :focus-within) { --play: running; }
+}
+[data-motion=on] .product-hero-art { --play: running; }
+[data-motion=on] .art {
+  & .grow { animation: a-grow 3.200s ease-in-out infinite; }
+  & .bar { transform-origin: 0 50%; animation: a-bar 3.600s var(--out) calc(var(--i) * 90ms) infinite; }
+  & .hand { transform-box: view-box; transform-origin: 236px 84px; animation: turn 6s linear infinite; }
+  & .fan { transform-origin: 50% 100%; animation: a-fan 3.400s ease-in-out infinite alternate; }
+  & .bead { animation: a-bead 3.600s var(--soft) calc(var(--i) * 260ms) infinite; }
+  & .stack { transform-origin: 50% 100%; animation: a-wobble 1.800s ease-in-out infinite; }
+  & .speed { animation: a-speed 900ms linear infinite; }
+  & .puff { animation: a-puff 3.400s ease-in-out calc(var(--i) * 300ms) infinite; }
+  & .coin { animation: a-coin 3.200s var(--out) calc(var(--i) * 90ms) infinite; }
+  & .pill { animation: a-pill 4s ease-in-out calc(var(--i) * 140ms) infinite; }
+  & .needle { transform-origin: 10% 90%; animation: a-needle 4s ease-in-out infinite; }
+  & .ring { transform-box: view-box; transform-origin: 160px 110px; animation: a-ring 8s steps(8) infinite; }
+  & .drive { animation: a-drive 2.400s ease-in-out infinite; }
+  & .step { transform-origin: 50% 100%; animation: a-step 3.200s var(--out) calc(var(--i) * 90ms) infinite; }
+  & .roll { animation: a-roll 3.200s ease-in-out infinite alternate; }
+  & .sheet { animation: a-grow 3s ease-in-out infinite; }
+  & .turn { transform-origin: 30% 50%; animation: a-key-turn 3.200s ease-in-out infinite; }
+  & .spark { animation: glow 1.600s ease-in-out calc(var(--i) * 200ms) infinite; }
+  /* Important: the shorthands above would otherwise reset it to running. */
+  & * { animation-play-state: var(--play, paused) !important; }
+}
+
+@keyframes sway { from { transform: rotate(-1.200deg); } to { transform: rotate(1.400deg); } }
+@keyframes grow { from { clip-path: inset(100% -60% 0 -60%); } to { clip-path: inset(-60% -60% 0 -60%); } }
+@keyframes petal { from { transform: scale(0) rotate(-16deg); } }
+@keyframes petal-again { from { transform: scale(0) rotate(-16deg); } }
+@keyframes breathe { 50% { transform: scale(.985); } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes settle { from { transform: translateY(14px); } }
+@keyframes aperture { from { clip-path: ellipse(0 0 at 88% 34px); } to { clip-path: ellipse(190% 150% at 88% 34px); } }
+@keyframes unfold { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes glow { 50% { opacity: .35; } }
+@keyframes a-grow { 50% { transform: scale(.82); } }
+@keyframes a-bar { 0%, 100% { transform: none; } 45% { transform: scaleX(.42); } }
+@keyframes a-fan { from { transform: rotate(calc(var(--i) * 3deg)); } to { transform: rotate(calc(var(--i) * 13deg)); } }
+@keyframes a-bead { 35%, 65% { transform: translateX(11px); } }
+@keyframes a-wobble { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3.500deg); } }
+@keyframes a-speed { from { transform: translateX(16px); opacity: 0; } 40% { opacity: 1; } to { transform: translateX(-16px); opacity: 0; } }
+@keyframes a-puff { 50% { transform: translate(9px, -9px) scale(1.180); } }
+@keyframes a-coin { 45% { transform: translateY(-9px); } }
+@keyframes a-pill { 50% { transform: translateY(14px); } }
+@keyframes a-needle { 30% { transform: rotate(-52deg); } 70% { transform: rotate(22deg); } }
+@keyframes a-ring { to { transform: rotate(360deg); } }
+@keyframes a-drive { 50% { transform: translateX(13px); } }
+@keyframes a-step { 45% { transform: scaleY(.66); } }
+@keyframes a-roll { to { transform: translate(-32px, -16px) rotate(-200deg); } }
+@keyframes a-key-turn { 40%, 60% { transform: rotate(-24deg); } }
+
+/* Page change: one page gives way to the next. The header stays. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-old(root) { animation: 260ms linear both vt-out; }
+::view-transition-new(root) { animation: 420ms linear both vt-in; }
+::view-transition-group(*) { animation-duration: 460ms; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+/* While cards are sorted only they animate, and the next click goes through. */
+[data-shuffle] { view-transition-name: none; }
+[data-shuffle] .header { view-transition-name: none; }
+[data-shuffle]::view-transition { pointer-events: none; }
+[data-motion=off]::view-transition-old(*), [data-motion=off]::view-transition-new(*), [data-motion=off]::view-transition-group(*) { animation: none; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }

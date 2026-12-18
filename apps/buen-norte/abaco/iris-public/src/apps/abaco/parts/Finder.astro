@@ -1,0 +1,46 @@
+---
+import { href } from '../../../i18n';
+import type { Locale } from '../../../i18n/locales';
+import { calcText } from '../i18n';
+import type { ToolId } from '../ids';
+import { studioText } from '../i18n/studio';
+import { casTools } from '../cas';
+import { categories, tools as plain } from '../tools';
+import type { Category } from '../tools/types';
+import { workspaces } from '../workspaces';
+interface Props { locale: Locale; id: string; only?: readonly Category[]; spaces?: boolean | 'studios' }
+const { locale, id, only = categories, spaces = false } = Astro.props;
+const tools = [...casTools, ...plain];
+const s = studioText[locale];
+const x = calcText[locale];
+---
+<div class="ca-finder" data-finder>
+  <div class="ca-search js-only">
+    <label for={id}>{x.ui.search}</label>
+    <div>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500" /><path d="m15.500 15.500 5 5" /></svg>
+      <input id={id} type="text" inputmode="search" enterkeyhint="go" autocomplete="off" spellcheck="false" placeholder={x.ui.searchHint} />
+      <button type="button" data-clear hidden aria-label={x.ui.clearSearch}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+    </div>
+  </div>
+  <p class="ca-none" role="status" data-none={x.ui.none} hidden></p>
+  <div class="ca-chapters">
+    {spaces && (
+      <section data-group>
+        <h2>{s.nav}</h2>
+        <ul role="list">{workspaces.filter((w) => spaces === true || !('categories' in w)).map((w) => <li data-words={`${s.workspaces[w.id].name} ${s.workspaces[w.id].lead} ${s.workspaces[w.id].words}`}><a href={href(locale, `apps/abaco/${w.path}`)}><span>{s.workspaces[w.id].name}</span><small>{s.workspaces[w.id].lead}</small></a></li>)}</ul>
+      </section>
+    )}
+    {only.map((c) => (
+      <section data-group>
+        <h2>{x.category[c]}</h2>
+        <ul role="list">
+          {tools.filter((t) => t.category === c).map((t) => {
+            const d = x.tools[t.id as ToolId];
+            return <li data-words={[d.name, d.lead, d.words, x.category[c]].join(' ')}><a href={href(locale, `apps/abaco/${t.id}/`)}><span>{d.name}</span><small>{d.lead}</small></a></li>;
+          })}
+        </ul>
+      </section>
+    ))}
+  </div>
+</div>

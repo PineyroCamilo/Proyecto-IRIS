@@ -1,0 +1,103 @@
+---
+import { fill, href } from '../../../i18n';
+import { locales, type Locale } from '../../../i18n/locales';
+import { contours } from '../contours';
+import { createFormat } from '../format';
+import { calcText } from '../i18n';
+import type { ToolId } from '../ids';
+import { mathml } from '../math';
+import { toolById, tools } from '../tools';
+import FieldView from './Field.astro';
+import Keypad from './Keypad.astro';
+interface Props { locale: Locale; id: ToolId }
+const { locale, id } = Astro.props;
+const x = calcText[locale];
+const tool = toolById(id);
+const d = x.tools[id];
+const f = createFormat(locales[locale].tag);
+const modes = tool.modes?.map((m) => m.id) ?? [''];
+const calculator = id === 'calculator';
+const regional = (s: string) => s.replace(/«([\d.]+)»/g, (_, n: string) => `«${f.n(Number(n))}»`);
+const letters = tool.fields.filter((q) => q.sym);
+const siblings = tools.filter((s) => s.category === tool.category && s.id !== id);
+const swaps = tool.category === 'convert';
+const groups = id === 'durations';
+---
+<div class="ca-tool" data-category={tool.category}>
+  <div class={`ca-spread ca-is-${id}`}>
+    <header class="ca-head">
+      <h1>{d.name}</h1>
+      <p>{d.lead}</p>
+      <noscript><p class="ca-error">{x.ui.noscript}</p></noscript>
+    </header>
+    <form class="ca-form js-only" data-form autocomplete="off" novalidate aria-label={d.name}>
+      {calculator && <Keypad x={x} />}
+      {tool.modes && (tool.modesAs === 'menu' ? (
+        <div class="ca-field ca-mode-menu"><label for="f-mode">{x.l[tool.modesLabel!]}</label><select id="f-mode" name="mode">{tool.modes.map((m) => <option value={m.id}>{x.l[m.label]}</option>)}</select></div>
+      ) : (
+        <div class="ca-modes" role="radiogroup" aria-label={d.name}>{tool.modes.map((m, i) => <label><input type="radio" name="mode" value={m.id} checked={i === 0} /><span>{x.l[m.label]}</span></label>)}</div>
+      ))}
+      {groups ? (['a', 'b'] as const).map((g) => (
+        <fieldset class="ca-quad"><legend>{g === 'a' ? x.ui.firstTime : x.ui.secondTime}</legend>{tool.fields.filter((q) => q.id.startsWith(g)).map((q) => <FieldView field={{ ...q, optional: false }} x={x} modes={modes} plain={f.plain} />)}</fieldset>
+      )) : (
+        <div class="ca-fields">
+          {tool.fields.map((q) => <>
+            <FieldView field={q} x={x} modes={modes} plain={f.plain} />
+            {swaps && q.id === 'from' && <button type="button" class="ca-swap" data-swap aria-label={x.ui.swap}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15m0 0-4-4m4 4 4-4M16 20V5m0 0-4 4m4-4 4 4" /></svg></button>}
+          </>)}
+        </div>
+      )}
+      {!calculator && <p class="ca-error" data-general></p>}
+      {!calculator && <div class="ca-form-foot">
+        {tool.example && <button type="button" class="link" data-example>{x.ui.example}</button>}
+        <button type="button" class="link" data-reset>{x.ui.reset}</button>
+        {tool.example && <small>{x.ui.exampleNote}</small>}
+        {tool.category !== 'time' && <small data-numbers></small>}
+      </div>}
+    </form>
+    <section class="ca-plate js-only" data-plate data-state="waiting" aria-label={x.l.result}>
+      <div class="ca-result">
+        {calculator && <div class="ca-line" dir="ltr"><input type="text" data-expression inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label={x.calc.expression} placeholder="0" /><button type="button" data-key="del" aria-label={x.calc.del}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h12v14H9l-6-7zM12.500 9.500l5 5M17.500 9.500l-5 5" /></svg></button></div>}
+        {!calculator && <p class="ca-label" data-label></p>}
+        <p class="ca-number" data-answer></p>
+        {calculator ? <p class="ca-error" data-general role="alert"></p> : <p class="ca-waiting">{x.ui.waiting}</p>}
+      </div>
+      {tool.example && <svg class="ca-blank" viewBox="0 0 760 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{contours(760, 760, 11, 44, 44).map((p, i) => <path d={p} class={i % 5 === 4 ? 'main' : undefined} />)}</svg>}
+      <div class="ca-details">
+        <p class="ca-note" data-note hidden></p>
+        {calculator ? (<>
+          <div data-read-box hidden><h2>{x.calc.read}</h2><div class="ca-scroll" dir="ltr" data-read></div></div>
+          <div data-history-box hidden><h2>{x.calc.history}</h2><ul role="list" class="ca-history" data-history></ul></div>
+        </>) : (<>
+          <div class="ca-figure" data-figure hidden></div>
+          <dl class="ca-rows" data-rows></dl>
+          {swaps && <div class="ca-units"><h2>{x.l.allUnits}</h2><div data-units></div></div>}
+        </>)}
+        <div class="ca-plate-foot">
+          <button type="button" class="link" data-copy>{x.ui.copy}</button>
+          {!tool.money && !tool.noRounding && <label>{x.ui.decimals}<select data-decimals><option value="auto">{x.ui.auto}</option>{[0, 2, 4, 6].map((n) => <option value={n}>{n}</option>)}</select></label>}
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="ca-notes">
+    {tool.formula && (
+      <section class="ca-formula">
+        <h2>{x.ui.formula}</h2>
+        {Object.entries(tool.formula).map(([m, list]) => <div class="ca-scroll" dir="ltr" tabindex="-1" data-modes={m || undefined}>{list.map((s) => <Fragment set:html={mathml(regional(s))} />)}</div>)}
+        {letters.length > 0 && <dl>{letters.map((q) => <div data-modes={q.modes?.join(' ')}><dt dir="ltr">{q.sym === 'theta' ? 'θ' : q.sym}</dt><dd>{x.l[q.label]}</dd></div>)}</dl>}
+      </section>
+    )}
+    <section class="ca-working js-only" data-working hidden><h2>{x.ui.steps}</h2><ol role="list" data-steps></ol></section>
+    <section class="ca-about"><h2>{x.ui.about}</h2><p>{d.about}</p>{tool.category === 'money' && <p>{x.ui.simulation}</p>}</section>
+    {['compound-interest', 'loan-payment'].includes(id) && <details class="ca-table" data-table hidden><summary>{x.l[id === 'loan-payment' ? 'schedule' : 'yearByYear']}</summary><div class="ca-scroll" data-scroll tabindex="0" role="region" aria-label={x.l[id === 'loan-payment' ? 'schedule' : 'yearByYear']}></div></details>}
+  </div>
+  <nav class="ca-next" aria-label={fill(x.ui.more, { category: x.category[tool.category] })}>
+    <h2>{fill(x.ui.more, { category: x.category[tool.category] })}</h2>
+    <ul role="list">{siblings.map((s) => <li><a href={href(locale, `apps/abaco/${s.id}/`)}>{x.tools[s.id as ToolId].name}</a></li>)}</ul>
+    <a class="link" href={href(locale, 'apps/abaco/')}>{x.ui.index}</a>
+  </nav>
+</div>
+<script>
+  import '../ui/app.ts';
+</script>

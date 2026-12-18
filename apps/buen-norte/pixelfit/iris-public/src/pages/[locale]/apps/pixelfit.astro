@@ -1,0 +1,19 @@
+---
+import { isVisible } from '../../../apps/availability';
+import { pixelfitText } from '../../../apps/pixelfit/i18n';
+import PixelFit from '../../../apps/pixelfit/PixelFit.astro';
+import { apps } from '../../../apps/registry';
+import { href, localePaths } from '../../../i18n';
+import type { Locale } from '../../../i18n/locales';
+import Base from '../../../layouts/Base.astro';
+
+// No paths, no pages: an unlaunched tool is simply absent from production.
+export const getStaticPaths = () => (isVisible(apps.pixelfit!) ? localePaths() : []);
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const app = apps.pixelfit!;
+const { meta } = pixelfitText[locale];
+---
+<Base locale={locale} path={app.path} title={meta.title} description={meta.description} tone="patio" noindex={!app.launched} bare>
+  <PixelFit locale={locale} path={app.path} productPath={href(locale, 'products/pixelfit/')} preview={!app.launched} />
+</Base>

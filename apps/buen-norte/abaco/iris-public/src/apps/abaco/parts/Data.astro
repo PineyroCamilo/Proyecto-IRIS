@@ -1,0 +1,49 @@
+---
+import { href } from '../../../i18n';
+import type { Locale } from '../../../i18n/locales';
+import { models } from '../data/stats';
+import { calcText } from '../i18n';
+import { dataText } from '../i18n/data';
+import { studioText } from '../i18n/studio';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const x = calcText[locale], s = studioText[locale].workspaces.data, t = dataText[locale];
+---
+<div class="ca-studio ca-data">
+  <section class="ca-desk">
+    <header class="ca-head"><h1>{s.name}</h1><noscript><p class="ca-error">{t.noscript}</p></noscript></header>
+    <div class="js-only">
+      <div class="ca-form-foot"><button type="button" class="link" data-act="open">{t.open}</button><button type="button" class="link" data-act="sample">{t.example}</button><button type="button" class="link" data-act="column">{t.addColumn}</button><button type="button" class="link" data-act="undo">{t.undo}</button></div>
+      <input type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" data-file hidden aria-label={t.open} />
+      <p class="ca-small" data-note role="status"></p>
+      <div class="ca-grid" data-scroller tabindex="-1"><table data-grid aria-label={t.table}><thead><tr data-head aria-rowindex="1"></tr></thead><tbody data-body></tbody></table></div>
+      <div class="ca-form-foot"><button type="button" class="link" data-act="save">{t.save}</button><button type="button" class="link" data-act="clear">{t.clear}</button></div>
+      <p class="ca-small">{t.hint}</p>
+    </div>
+  </section>
+  <section class="ca-board js-only" data-plate aria-label={s.name}>
+    <div class="ca-modes ca-panels" role="group" aria-label={s.name}>{(['one', 'two', 'all'] as const).map((v, i) => <button type="button" data-view={v} aria-pressed={i === 0 ? 'true' : 'false'}>{t[v]}</button>)}</div>
+    <div class="ca-controls" data-controls>
+      <label data-for="one">{t.of}<select data-pick="of"></select></label>
+      <div data-for="one" class="ca-controls"><label data-numeric="kind">{t.chart}<select data-kind>{(['histogram', 'box', 'bars'] as const).map((k) => <option value={k}>{t[k]}</option>)}</select></label>
+      <label data-numeric="groups">{t.groups}<select data-groups><option value="">{t.auto}</option>{[4, 5, 6, 8, 10, 12, 15, 20].map((n) => <option>{n}</option>)}</select></label></div>
+      <label data-for="two">{t.x}<select data-pick="x"></select></label>
+      <label data-for="two">{t.y}<select data-pick="y"></select></label>
+      <label data-for="two">{t.model}<select data-model><option value="">{t.noModel}</option>{models.map((m) => <option value={m} selected={m === 'linear'}>{t[m]}</option>)}</select></label>
+      <label data-for="one all">{t.quartiles}<select data-method><option value="inclusive">{t.inclusive}</option><option value="halves">{t.halves}</option></select></label>
+    </div>
+    <div><div class="ca-chart" data-chart></div></div>
+    <p class="ca-about-line" data-about></p>
+    <div data-for="two"><div class="ca-estimate" data-estimate><label>{t.predict}<input type="text" dir="ltr" inputmode="text" autocomplete="off" /></label><p data-estimated role="status"></p></div></div>
+    <dl class="ca-rows" data-rows></dl>
+    <p class="ca-small" data-extra></p>
+    <div data-for="all" data-compare><div class="ca-scroll" tabindex="0" role="region" aria-label={t.all}><table><thead></thead><tbody></tbody></table></div></div>
+    <div data-for="one"><details class="ca-table" data-frequencies><summary>{t.frequencies}</summary><div class="ca-scroll" tabindex="0" role="region" aria-label={t.frequencies}><table><thead><tr>{[t.value, t.count, t.share, t.cumulative].map((h) => <th scope="col">{h}</th>)}</tr></thead><tbody></tbody></table></div><p class="ca-small" data-freq-more></p></details></div>
+    <div class="ca-plate-foot"><button type="button" class="link" data-act="image">{t.image}</button><a class="link" data-graph href={href(locale, 'apps/abaco/graph/')} hidden>{t.graph}</a></div>
+  </section>
+</div>
+<div class="ca-notes ca-manual"><section class="ca-about"><h2>{x.ui.about}</h2><p>{t.about}</p></section></div>
+<nav class="ca-next"><a class="link" href={href(locale, 'apps/abaco/')}>{x.ui.index}</a></nav>
+<script>
+  import '../data/studio.ts';
+</script>

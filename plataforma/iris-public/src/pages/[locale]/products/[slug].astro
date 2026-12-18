@@ -1,0 +1,72 @@
+---
+import { appOf, statusOf } from '../../../apps/availability';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import External from '../../../components/External.astro';
+import ProductArt from '../../../components/ProductArt.astro';
+import ProductRow from '../../../components/ProductRow.astro';
+import { productBySlug, products, type Product } from '../../../content/catalog';
+import { brandHref, brandName, fill, href, productName, t } from '../../../i18n';
+import { localeIds, type Locale } from '../../../i18n/locales';
+import Base from '../../../layouts/Base.astro';
+import { toneOf } from '../../../lib/tone';
+
+export const getStaticPaths = () => localeIds.flatMap((locale) => products.map((product) => ({ params: { locale, slug: product.slug }, props: { locale, product } })));
+interface Props { locale: Locale; product: Product }
+const { locale, product } = Astro.props;
+const d = t(locale);
+const pp = d.productPage;
+const app = appOf(product);
+const status = statusOf(product);
+const copy = d.products[product.slug];
+const name = productName(locale, product);
+const brand = brandName(product.brand);
+const tone = toneOf[product.brand];
+// "Services" alone says little in a search result, so descriptive names carry the brand.
+const title = product.name ? `${name}: ${copy.tagline}` : `${name}, ${brand}`;
+---
+<Base locale={locale} path={`products/${product.slug}/`} title={title} description={copy.summary} tone={tone}>
+  <article>
+    <header class:list={['product-hero', `tone-${tone}`, app && 'has-shot']} data-tone={tone}>
+      <div class="product-hero-text">
+        <Breadcrumb locale={locale} items={[{ label: d.nav.products, path: 'products/' }, { label: brand, path: `brands/${product.brand}/` }]} />
+        <h1>{name}</h1>
+        <p class="chapter-line">{copy.tagline}</p>
+        <p class="lead">{copy.summary}</p>
+        {app && <p class="with-note"><a class="button" href={href(locale, app.path)}>{fill(d.common.openApp, { name })}</a><small>{status === 'preview' ? d.status.previewLong : d.status.appLong}</small></p>}
+        {!app && product.url && <p class="with-note"><External locale={locale} href={product.url} label={d.common.openService} /><small>{d.common.siteLanguage}</small></p>}
+        {!app && !product.url && <p class="plan-note"><span class="status status-planned">{d.status.planned}</span><span>{d.types[product.type]}</span></p>}
+      </div>
+      {!app && <div class="product-hero-art" data-tilt><ProductArt slug={product.slug} /></div>}
+    </header>
+    {app && (
+      /* The real tool, photographed by scripts/shots.mjs in each language. */
+      <figure class={`shot tone-ivory shot-${tone}`} data-tone="ivory">
+        <a href={href(locale, app.path)} aria-label={fill(d.common.openApp, { name })}>
+          <picture>
+            <source media="(max-width: 699px)" srcset={`/shots/${product.slug}-${locale}-small.webp`} width="780" height="1200" />
+            <img src={`/shots/${product.slug}-${locale}.webp`} width="1440" height="900" alt={fill(pp.shot, { name })} />
+          </picture>
+        </a>
+      </figure>
+    )}
+    <div class="product-body tone-ivory" data-tone="ivory">
+      <p class="product-purpose">{copy.purpose}</p>
+      <section>
+        <h2>{pp.uses}</h2>
+        <ul role="list">{copy.uses.map((u) => <li>{u}</li>)}</ul>
+      </section>
+      {!app && (
+        <section>
+          <h2>{pp.planTitle}</h2>
+          <p>{product.status === 'planned' ? d.status.plannedLong : d.status.onlineLong}</p>
+          <p>{product.status === 'planned' ? pp.planText : pp.onlineText}</p>
+        </section>
+      )}
+    </div>
+  </article>
+  <section class="related tone-ivory" data-tone="ivory">
+    <h2>{pp.related}</h2>
+    <div>{product.related.map((s) => <ProductRow locale={locale} product={productBySlug(s)} showBrand />)}</div>
+    <a class="link" href={brandHref(locale, product.brand)}>{fill(pp.moreFrom, { brand })}</a>
+  </section>
+</Base>

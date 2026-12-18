@@ -1,0 +1,20 @@
+---
+import { isVisible } from '../../../../apps/availability';
+import Space from '../../../../apps/abaco/parts/Space.astro';
+import Shell from '../../../../apps/abaco/parts/Shell.astro';
+import { studioText } from '../../../../apps/abaco/i18n/studio';
+import { apps } from '../../../../apps/registry';
+import { localePaths } from '../../../../i18n';
+import type { Locale } from '../../../../i18n/locales';
+import Base from '../../../../layouts/Base.astro';
+
+const app = apps.abaco!;
+export const getStaticPaths = () => (isVisible(apps.abaco!) ? localePaths() : []);
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = studioText[locale].workspaces.calculators, path = `${app.path}calculators/`;
+
+---
+<Base locale={locale} path={path} title={`${d.name} | Ábaco`} description={d.lead} tone="ivory" noindex={!app.launched} bare>
+  <Shell locale={locale} path={path} tool="calculators" space="calculators" preview={!app.launched}><Space locale={locale} id="calculators" only={['numbers', 'geometry', 'money', 'time']} /></Shell>
+</Base>

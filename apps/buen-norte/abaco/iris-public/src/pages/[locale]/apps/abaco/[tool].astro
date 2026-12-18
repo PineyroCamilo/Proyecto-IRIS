@@ -1,0 +1,26 @@
+---
+import { isVisible } from '../../../../apps/availability';
+import { calcText } from '../../../../apps/abaco/i18n';
+import { casIds, toolIds, type CasId, type ToolId } from '../../../../apps/abaco/ids';
+import { casText } from '../../../../apps/abaco/i18n/cas';
+import { casById } from '../../../../apps/abaco/cas';
+import Cas from '../../../../apps/abaco/parts/Cas.astro';
+import Shell from '../../../../apps/abaco/parts/Shell.astro';
+import Tool from '../../../../apps/abaco/parts/Tool.astro';
+import { toolById } from '../../../../apps/abaco/tools';
+import { apps } from '../../../../apps/registry';
+import { localeIds, type Locale } from '../../../../i18n/locales';
+import Base from '../../../../layouts/Base.astro';
+
+const app = apps.abaco!;
+export const getStaticPaths = () => (isVisible(apps.abaco!) ? localeIds.flatMap((locale) => [...casIds, ...toolIds].map((tool) => ({ params: { locale, tool }, props: { locale, tool } }))) : []);
+interface Props { locale: Locale; tool: ToolId }
+const { locale, tool } = Astro.props;
+const x = calcText[locale], d = x.tools[tool], path = `${app.path}${tool}/`;
+const { shift, removeShift, copied, numbers } = x.ui;
+const solved = (casIds as readonly string[]).includes(tool) ? (tool as CasId) : null;
+const text = solved ? JSON.stringify({ ...casText[locale], errors: x.errors, copied }) : JSON.stringify({ ui: { shift, removeShift, copied, numbers }, l: x.l, u: toolById(tool).category === 'convert' ? x.units : {}, errors: x.errors, calc: tool === 'calculator' ? { reuse: x.calc.reuse } : {} });
+---
+<Base locale={locale} path={path} title={`${d.name} | Ábaco`} description={`${d.lead} ${d.about}`} tone="ivory" noindex={!app.launched} bare>
+  {solved ? <Shell locale={locale} path={path} tool={tool} space={casById(solved).category} preview={!app.launched} text={text}><Cas locale={locale} id={solved} /></Shell> : <Shell locale={locale} path={path} tool={tool} space={toolById(tool).category === 'convert' ? 'converters' : 'calculators'} preview={!app.launched} text={text}><Tool locale={locale} id={tool} /></Shell>}
+</Base>

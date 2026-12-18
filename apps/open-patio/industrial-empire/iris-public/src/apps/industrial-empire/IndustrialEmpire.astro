@@ -1,0 +1,88 @@
+---
+import '../../styles/tokens.css';
+import './industrial-empire.css';
+import IrisMark from '../../components/IrisMark.astro';
+import { href } from '../../i18n';
+import { localeIds, locales, type Locale } from '../../i18n/locales';
+import { empireText } from './i18n';
+interface Props { locale: Locale; path: string; preview: boolean }
+const { locale, path, preview } = Astro.props;
+const x = empireText[locale];
+const tools = [
+  ['plant', x.ui.plant, 'M3 20V10l5 3v-3l5 3v-3l5 3V4h3v16zM7.500 16.500v.01M12 16.500v.01M16.500 16.500v.01'],
+  ['store', x.ui.store, 'M3 9l9-5 9 5v11H3zM8 20v-7h8v7M8 16.500h8'],
+  ['research', x.ui.research, 'M9 18h6M10 21h4M8 14.500A6 6 0 1 1 16 14.500c-.7.6-1 1.300-1 2H9c0-.7-.3-1.400-1-2z'],
+  ['orders', x.ui.orders, 'M5 4h14v17l-3-2-2 2-2-2-2 2-2-2-3 2zM8.500 9h7M8.500 13h7'],
+  ['company', x.ui.company, 'M12 3v18M12 3h7l-2 3 2 3h-7M7 21h10'],
+] as const;
+---
+<div class="ie" data-ie data-tag={locales[locale].tag} data-preview={preview ? '' : undefined}>
+  <canvas data-map tabindex="0" role="application" aria-label={x.ui.canvas}></canvas>
+  <canvas data-walk tabindex="0" role="application" aria-label={x.walk.canvas} hidden></canvas>
+  <div class="ie-hud" data-hud hidden>
+    <i class="ie-dot" aria-hidden="true"></i>
+    <div data-floats aria-hidden="true"></div>
+    <div class="ie-mark" data-mark aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M5 9l7 8 7-8" /></svg><b></b></div>
+    <div class="ie-mark ie-gift" data-mark2 aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M5 9l7 8 7-8" /></svg><b></b></div>
+    <div class="ie-beat" data-beat aria-hidden="true" hidden><svg viewBox="-60 -60 120 120"><path class="rim" d="M-41.500 -22.100A47 47 0 0 1 41.500 -22.100" /><path class="arc" d="M-41.500 -22.100A47 47 0 0 1 41.500 -22.100" /><path class="sweet" pathLength="124" d="M-41.500 -22.100A47 47 0 0 1 41.500 -22.100" /><path class="pin" d="M0 -54V-36" /></svg><b></b></div>
+    <div class="ie-trip" data-trip aria-hidden="true" hidden><b></b><span><i></i><i></i><i></i><i></i><i></i></span></div>
+    <i class="ie-ghost" data-ghost aria-hidden="true" hidden></i>
+    <div class="ie-stick" data-stick aria-hidden="true" hidden><i></i></div>
+    <p class="ie-keys" aria-hidden="true"><span class="mouse">{x.walk.look}</span><span class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> {x.walk.go}</span><span><kbd>Shift</kbd> {x.walk.run}</span><span><kbd>E</kbd> {x.walk.use}</span><span><kbd>Q</kbd> {x.walk.board}</span><span><kbd>M</kbd> {x.walk.map}</span></span><span class="touch">{x.walk.thumbs}</span></p>
+    <div class="ie-acts">
+      <p data-near hidden></p>
+      <button type="button" class="ie-act" data-act hidden><kbd aria-hidden="true">E</kbd><span></span></button>
+      <button type="button" class="ie-board" data-board hidden><kbd aria-hidden="true">Q</kbd><span>{x.walk.board}</span></button>
+    </div>
+    <button type="button" class="ie-jump" data-jump aria-label={x.walk.jump}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6" /></svg></button>
+  </div>
+  <p class="ie-toast" data-toast aria-hidden="true" hidden></p>
+
+  <header class="ie-top">
+    <a class="ie-home" href={href(locale, 'products/industrial-empire/')} aria-label={x.ui.back}><IrisMark /></a>
+    <h1 class="sr">Industrial Empire</h1>
+    <div class="ie-purse">
+      <p><span class="sr">{x.ui.money}</span><span class="ie-coin" aria-hidden="true"><IrisMark /></span><strong data-money dir="ltr">0</strong></p>
+      <p class="ie-income" data-income></p>
+    </div>
+    <p class="ie-brain" hidden><span class="sr">{x.ui.ideas}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8 14.500A6 6 0 1 1 16 14.500c-.7.6-1 1.300-1 2H9c0-.7-.3-1.400-1-2z" /></svg><strong data-ideas dir="ltr">0</strong></p>
+  </header>
+  <button type="button" class="ie-gear" data-tool="settings" aria-expanded="false" aria-label={x.ui.settings}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="12" r="2" /><circle cx="17" cy="17" r="2" /></svg></button>
+
+  <section class="ie-lesson" data-lesson hidden aria-live="polite">
+    <p class="ie-lesson-top"><span data-lstep></span><button type="button" class="ie-link" data-lskip aria-label={x.tut.skip}>{x.tut.short}</button></p>
+    <h2 data-ltitle></h2>
+    <p data-lhow></p>
+    <p class="ie-lesson-end"><span class="ie-lbar" aria-hidden="true"><i></i></span><b data-lcount></b><b class="ie-lpay" data-lpay><span class="ie-coin" aria-hidden="true"><IrisMark /></span><span></span></b></p>
+    <p class="ie-pair" data-lgive hidden><button type="button" class="ie-buy" data-give><span></span></button></p>
+    <p class="ie-pair" data-laway hidden><button type="button" class="ie-buy" data-lgo><span>{x.tut.go}</span></button><button type="button" class="ie-plain ie-dark" data-lstay><span>{x.tut.stay}</span></button></p>
+  </section>
+  <div class="ie-hint">
+    <button type="button" class="ie-goal" data-goal hidden><kbd aria-hidden="true">G</kbd><span></span></button>
+    <button type="button" class="ie-sell" data-sell hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM14 10h4l4 3.500V16h-8" /><circle cx="6.500" cy="17.500" r="2" /><circle cx="17.500" cy="17.500" r="2" /></svg><span></span></button>
+  </div>
+
+  <nav class="ie-tools" aria-label="Industrial Empire">
+    {tools.map(([id, name, d]) => <button type="button" data-tool={id} aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg><span>{name}</span></button>)}
+  </nav>
+  <button type="button" class="ie-mode" data-mode hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="on-map" d="M13 4.500v.01M9 21l2.500-6-2.500-3 1-5 3.500 2.500 3 1M11.500 15l3 2 .5 4M7 12l3-5" /><path class="on-foot" d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" /></svg><span></span></button>
+  <div class="ie-zoom">
+    <button type="button" data-zoom="in" aria-label={x.ui.zoomIn}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+    <button type="button" data-zoom="out" aria-label={x.ui.zoomOut}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+    <button type="button" data-zoom="home" aria-label={x.ui.home}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" /></svg></button>
+  </div>
+
+  <section class="ie-sheet" aria-labelledby="ie-title" hidden>
+    <header><div><h2 class="ie-title" id="ie-title" tabindex="-1"></h2><p class="ie-kicker"></p></div><button type="button" data-close aria-label={x.ui.close}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></header>
+    <div class="ie-scroll"></div>
+  </section>
+
+  <p class="sr" data-say role="status"></p>
+  <noscript><p class="ie-nojs">{x.ui.noscript}</p></noscript>
+  <template data-langs><ul class="ie-langs" role="list">{localeIds.map((id) => <li><a href={`/${id}/${path}`} lang={locales[id].tag} hreflang={locales[id].tag} aria-current={id === locale ? 'true' : undefined}><bdi>{locales[id].name}</bdi></a></li>)}</ul></template>
+  <template data-about><p class="ie-about"><a href={href(locale, 'brands/open-patio/')}>Open Patio</a> <a href={href(locale, 'privacy/')}>{x.set.privacy}</a>{preview && <span>{x.ui.preview}</span>}</p></template>
+</div>
+<script is:inline type="application/json" id="ie-text" set:html={JSON.stringify(x).replace(/</g, '\\u003c')} />
+<script>
+  import './start';
+</script>

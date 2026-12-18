@@ -1,0 +1,107 @@
+---
+// The ground of the Home. Each piece ends in the colour where the next begins,
+// so the page reads as one landscape instead of a stack of panels.
+import Plants from './Plants.astro';
+interface Props { view: 'dawn' | 'garden' | 'night' | 'sunrise' | 'meadow'; tone: string }
+const { view, tone } = Astro.props;
+const size = { dawn: 720, garden: 800, night: 460, sunrise: 900, meadow: 560 }[view];
+---
+<div class={`land land-${view}`} data-scrub data-tone={tone} aria-hidden="true">
+  <svg viewBox={view === 'sunrise' ? '0 120 1440 780' : `0 0 1440 ${size}`} preserveAspectRatio="xMidYMax slice" focusable="false">
+    {view === 'dawn' && (
+      <>
+        <path class="far" fill="#2b3629" d="M-80 250C180 120 420 150 690 250S1240 330 1540 130V760H-80Z" />
+        <path class="mid" fill="#465239" d="M-80 400C120 350 330 250 620 300S1090 470 1540 280V760H-80Z" />
+        <g class="mid">
+          <Plants leafFill="#5d694a" flowerFill="#a9b68c" stemFill="#5d694a" plants={[
+            { x: 180, y: 372, h: 150, lean: 22, size: 0.22, leaves: [[120, -46, 17], [96, 44, 15], [70, 12, 13]] },
+            { x: 262, y: 350, h: 96, lean: -14, size: 0.15, leaves: [[84, 30, 13], [66, -32, 12]] },
+            { x: 742, y: 342, h: 112, lean: 16, size: 0.16, leaves: [[92, -36, 13], [74, 30, 12]] },
+          ]} />
+        </g>
+        <path class="near" fill="#78845f" d="M-80 470C200 520 360 400 640 420S1120 590 1540 420V760H-80Z" />
+        <path class="near" fill="#c3cea6" d="M-80 600C160 520 420 520 700 590S1230 640 1540 530V760H-80Z" />
+        <path fill="#f5f1e6" d="M-80 690C240 610 520 640 800 682S1290 690 1540 628V760H-80Z" />
+      </>
+    )}
+    {view === 'garden' && (
+      <>
+        <g class="far">
+          <Plants leafFill="#c9cdaa" flowerFill="#b3bd92" stemFill="#c9cdaa" plants={[
+            { x: 210, y: 800, h: 620, lean: 70, size: 0.5, leaves: [[560, -170, 74], [470, 190, 70]] },
+            { x: 640, y: 800, h: 0, leaves: [[440, 150, 70], [500, -120, 72]] },
+            { x: 1130, y: 800, h: 560, lean: -60, size: 0.42, leaves: [[600, 170, 76], [480, -190, 72]] },
+          ]} />
+        </g>
+        <g class="mid">
+          <Plants leafFill="#7f9069" flowerFill="#7f9069" plants={[
+            { x: 20, y: 800, h: 0, leaves: [[540, 130, 92], [420, 220, 84]] },
+            { x: 420, y: 800, h: 0, leaves: [[500, -150, 88], [400, 170, 84], [300, 30, 80]] },
+            { x: 880, y: 800, h: 480, lean: 60, size: 0.46, flower: '#93a27a', leaves: [[390, -180, 86], [360, 160, 84]] },
+            { x: 1370, y: 800, h: 0, leaves: [[560, -150, 94], [430, -250, 86], [380, 60, 84]] },
+          ]} />
+        </g>
+        <g class="near">
+          <Plants leafFill="#3f6a52" flowerFill="#3f6a52" plants={[
+            { x: 180, y: 800, h: 0, leaves: [[410, -190, 104], [440, 120, 104], [290, 240, 90]] },
+            { x: 700, y: 800, h: 0, leaves: [[330, -220, 98], [400, 60, 104], [300, 230, 96]] },
+            { x: 1220, y: 800, h: 0, leaves: [[440, -110, 106], [360, 150, 100], [280, -260, 90]] },
+          ]} />
+        </g>
+        <path fill="#2a5343" d="M-80 640C180 560 460 600 760 620S1240 590 1540 560V820H-80Z" />
+        <Plants leafFill="#173c32" flowerFill="#173c32" plants={[
+          { x: -10, y: 800, h: 0, leaves: [[340, 90, 130], [250, 220, 120]] },
+          { x: 370, y: 800, h: 0, leaves: [[290, -150, 130], [310, 110, 130], [210, 250, 110]] },
+          { x: 850, y: 800, h: 0, leaves: [[280, -210, 124], [330, 70, 130], [240, 220, 120]] },
+          { x: 1330, y: 800, h: 0, leaves: [[360, -130, 134], [280, 110, 126], [230, -280, 116]] },
+        ]} />
+        <path fill="#173c32" d="M-80 700C200 600 420 650 720 672S1240 640 1540 610V820H-80Z" />
+      </>
+    )}
+    {view === 'night' && (
+      <>
+        <path class="far" fill="#1a4440" d="M-80 120C300 40 620 150 980 130S1380 60 1540 20V520H-80Z" />
+        <path class="near" fill="#122f40" d="M-80 250C160 250 520 110 860 190S1330 290 1540 200V520H-80Z" />
+        <path fill="#0c2139" d="M-80 330C320 400 640 270 980 300S1400 350 1540 310V520H-80Z" />
+      </>
+    )}
+    {view === 'sunrise' && (
+      <>
+        <defs>
+          <linearGradient id="sunlight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5f1e6" /><stop offset="1" stop-color="#e3bd8d" /></linearGradient>
+        </defs>
+        <ellipse class="rising" cx="960" cy="690" rx="262" ry="210" fill="url(#sunlight)" />
+        <path class="far" fill="#a3b083" d="M-80 720C200 640 470 700 760 742S1290 720 1540 610V1000H-80Z" />
+        <path fill="#f5f1e6" d="M-80 800C220 860 560 752 900 790S1330 850 1540 768V1000H-80Z" />
+      </>
+    )}
+    {view === 'meadow' && (
+      <>
+        <path class="far" fill="#d3d8b9" d="M-80 330C220 210 460 240 760 320S1260 370 1540 220V620H-80Z" />
+        <g class="far">
+          <Plants leafFill="#b7c298" flowerFill="#a9b68c" plants={[
+            { x: 350, y: 300, h: 170, lean: -20, size: 0.24, leaves: [[130, 40, 17], [104, -42, 15]] },
+            { x: 1190, y: 330, h: 190, lean: 26, size: 0.27, leaves: [[140, -50, 18], [116, 46, 16]] },
+          ]} />
+        </g>
+        <path class="mid" fill="#78845f" d="M-80 400C180 450 420 330 740 380S1180 480 1540 370V620H-80Z" />
+        <g class="mid">
+          <Plants leafFill="#78845f" flowerFill="#78845f" plants={[
+            { x: 120, y: 424, h: 250, lean: 34, size: 0.34, leaves: [[210, -70, 24], [176, 62, 22], [120, 16, 18]] },
+            { x: 1010, y: 424, h: 200, lean: -26, size: 0.3, leaves: [[170, 52, 20], [140, -56, 18]] },
+          ]} />
+        </g>
+        <g class="near">
+          <Plants leafFill="#202820" flowerFill="#202820" plants={[
+            { x: 236, y: 520, h: 190, lean: -24, size: 0.26, leaves: [[170, 58, 20], [150, -66, 20], [96, 10, 16]] },
+            { x: 560, y: 510, h: 130, lean: 18, size: 0.18, leaves: [[116, -40, 15], [92, 38, 14]] },
+            { x: 1236, y: 520, h: 330, lean: 46, size: 0.44, leaves: [[270, -92, 28], [236, 86, 27], [170, -24, 22], [120, 40, 18]] },
+            { x: 1330, y: 516, h: 180, lean: 22, size: 0.22, leaves: [[150, 50, 18], [120, -36, 16]] },
+            { x: 800, y: 530, h: 0, leaves: [[90, 36, 14], [76, -30, 13]] },
+          ]} />
+        </g>
+        <path fill="#202820" d="M-80 500C220 440 500 490 800 510S1290 500 1540 450V620H-80Z" />
+      </>
+    )}
+  </svg>
+</div>

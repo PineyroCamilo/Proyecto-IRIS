@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'tests/monetra',testMatch:'monetra.spec.ts',workers:1,use:{baseURL:'http://localhost:4401',launchOptions:process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}},webServer:{command:'npm run build && node scripts/serve.mjs dist',url:'http://localhost:4401/es/apps/monetra/',env:{PUBLIC_SITE_URL:'',PORT:'4401'},reuseExistingServer:true,timeout:120000}});

@@ -1,0 +1,28 @@
+---
+import type { CalcText } from '../i18n/types';
+interface Props { x: CalcText }
+const { x } = Astro.props;
+const c = x.calc;
+const science = [
+  ['sin(', 'sin', 'asin(', 'sin<sup>−1</sup>'], ['cos(', 'cos', 'acos(', 'cos<sup>−1</sup>'], ['tan(', 'tan', 'atan(', 'tan<sup>−1</sup>'], ['inv', 'inv', , , c.inverse],
+  ['√(', '√', , , c.sqrt], ['²', 'x<sup>2</sup>', , , c.square], ['^', 'x<sup>y</sup>', , , c.power], ['!', 'n!', , , c.factorial],
+  ['ln(', 'ln', 'exp(', 'e<sup>x</sup>'], ['log(', 'log', '10^', '10<sup>x</sup>'], ['π', 'π'], ['e', 'e'],
+] as (string | undefined)[][];
+const basic: [string, string, string?, string?][] = [
+  ['clear', 'C', c.clear, 'op'], ['(', '(', c.open, 'op'], [')', ')', c.shut, 'op'], ['÷', '÷', c.divide, 'op'],
+  ['7', '7'], ['8', '8'], ['9', '9'], ['×', '×', c.multiply, 'op'], ['4', '4'], ['5', '5'], ['6', '6'], ['−', '−', c.subtract, 'op'],
+  ['1', '1'], ['2', '2'], ['3', '3'], ['+', '+', c.add, 'op'], ['0', '0'], ['.', '.'], ['%', '%', c.percent], ['=', '=', c.equals, 'eq'],
+];
+---
+<div class="ca-keypad js-only" data-keys dir="ltr">
+  <div class="ca-angle" dir="auto" role="radiogroup" aria-label={c.angle}>
+    <label><input type="radio" name="angle" value="deg" checked /><span>{c.deg}</span></label><label><input type="radio" name="angle" value="rad" /><span>{c.rad}</span></label>
+    <button type="button" class="ca-more" data-more aria-expanded="false">{c.more}</button>
+  </div>
+  <div class="ca-keys ca-science">
+    {science.map(([key, text, alt, altText, name]) => <button type="button" data-key={key} data-alt={alt} data-alt-text={altText} aria-label={name && `${text!.replace(/<[^>]+>/g, '')} ${name}`} aria-pressed={key === 'inv' ? 'false' : undefined} set:html={text} />)}
+  </div>
+  <div class="ca-keys ca-basic">
+    {basic.map(([key, text, name, kind]) => <button type="button" data-key={key} aria-label={name} class={kind && `ca-k-${kind}`}>{text}</button>)}
+  </div>
+</div>

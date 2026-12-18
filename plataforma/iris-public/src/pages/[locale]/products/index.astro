@@ -1,0 +1,78 @@
+---
+import { statusOf } from '../../../apps/availability';
+import BrandMark from '../../../components/BrandMark.astro';
+import ProductRow from '../../../components/ProductRow.astro';
+import { brandIds, products, productsOf, productTypes } from '../../../content/catalog';
+import { brandHref, brandName, localePaths, plural, t } from '../../../i18n';
+import { locales, type Locale } from '../../../i18n/locales';
+import Base from '../../../layouts/Base.astro';
+import { toneOf } from '../../../lib/tone';
+
+export const getStaticPaths = localePaths;
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = t(locale);
+const p = d.productsPage;
+const groups = [
+  { key: 'brand', label: p.brand, options: brandIds.map((b) => ({ value: b as string, label: brandName(b) })) },
+  { key: 'type', label: p.type, options: productTypes.map((x) => ({ value: x as string, label: d.types[x] })) },
+  { key: 'status', label: p.availability, options: (['online', 'preview', 'planned'] as const).filter((x) => products.some((p) => statusOf(p) === x)).map((x) => ({ value: x as string, label: d.status[x] })) },
+];
+// What can be opened today comes first; the rest keeps the catalogue order.
+const inOrder = (b: (typeof brandIds)[number]) => productsOf(b).toSorted((x, y) => Number(statusOf(x) === 'planned') - Number(statusOf(y) === 'planned'));
+---
+<Base locale={locale} path="products/" title={p.title} description={p.lead} tone="ivory">
+  <section class="page-head catalog-head tone-ivory" data-tone="ivory">
+    <h1>{p.heading}</h1>
+    <p class="lead">{p.lead}</p>
+    {locale === 'es' && !import.meta.env.PUBLIC_SITE_URL && (
+      <nav aria-label="Probar aplicaciones" class="iris-app-links">
+        <a href="/es/apps/industrial-empire/">Industrial Empire</a>
+        <a href="/es/apps/strata/">STRATA</a>
+        <a href="/es/apps/abaco/">Ábaco</a>
+        <a href="/es/apps/pixelfit/">PixelFit</a>
+        <a href="/es/apps/monetra/">Monetra β</a>
+      </nav>
+    )}
+  </section>
+  <section class="catalog tone-ivory" data-tone="ivory" data-catalog data-tag={locales[locale].tag} data-count={JSON.stringify(p.count)}>
+    <form class="filters js-only" role="search" aria-label={p.filters} data-filters>
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13ZM15.500 15.500 20 20" /></svg>
+        <label class="sr" for="q">{d.home.searchLabel}</label>
+        <input id="q" name="q" type="search" placeholder={d.home.searchPlaceholder} autocomplete="off" />
+      </div>
+      {groups.map((g) => (
+        <details class="pick" data-popover data-pick={g.key}>
+          <summary><span>{g.label}</span><strong data-chosen></strong><svg class="chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="m2.500 4.500 3.500 3.500 3.500-3.500" /></svg></summary>
+          <fieldset class="drop">
+            <legend class="sr">{g.label}</legend>
+            {[{ value: '', label: p.all }, ...g.options].map((o) => (
+              <label><input type="radio" name={g.key} value={o.value} checked={o.value === ''} /><span data-label>{o.label}</span><span class="n" data-n></span></label>
+            ))}
+          </fieldset>
+        </details>
+      ))}
+      <p role="status" data-result>{plural(locale, p.count, products.length)}</p>
+      <button type="button" class="link" data-reset hidden>{p.reset}</button>
+    </form>
+    <div data-grid>
+      {brandIds.map((b) => (
+        <section class={`shelf ink-${toneOf[b]}`} data-shelf>
+          <h2><a href={brandHref(locale, b)}><BrandMark brand={b} /><span>{brandName(b)}</span></a></h2>
+          <div>{inOrder(b).map((x) => <ProductRow locale={locale} product={x} search />)}</div>
+        </section>
+      ))}
+    </div>
+    <div class="empty" data-empty hidden>
+      <h2>{p.emptyTitle}</h2>
+      <p>{p.emptyText}</p>
+      <button type="button" class="button" data-reset>{p.reset}</button>
+    </div>
+  </section>
+</Base>
+
+<style>
+.iris-app-links { display:flex; flex-wrap:wrap; gap:.65rem 1.3rem; margin-top:1.4rem; }
+.iris-app-links a { text-decoration:underline; text-underline-offset:.25em; padding-block:.35rem; }
+</style>

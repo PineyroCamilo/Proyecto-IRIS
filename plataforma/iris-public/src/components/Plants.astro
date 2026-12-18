@@ -1,0 +1,18 @@
+---
+import { leaf, PETAL, stem, type Plant } from '../lib/botany';
+interface Props { plants: Plant[]; leafFill: string; stemFill?: string; flowerFill?: string }
+const { plants, leafFill, stemFill = leafFill, flowerFill = leafFill } = Astro.props;
+---
+{plants.map((p, i) => (
+  <g transform={`translate(${p.x} ${p.y})`}>
+    <g class="sway" style={`--i:${i % 7}`}>
+      {p.leaves.map(([h, lean, w]) => <path d={leaf(h, lean, w)} fill={p.leaf ?? leafFill} />)}
+      {p.h > 0 && <path d={stem(p.h - 44 * (p.size ?? 0.3), p.lean ?? 0)} fill="none" stroke={p.stem ?? stemFill} stroke-width={3 + (p.size ?? 0.3) * 5} stroke-linecap="round" />}
+      {p.h > 0 && (p.size ?? 0.3) > 0 && (
+        <g transform={`translate(${p.lean ?? 0} ${-p.h}) scale(${(p.size ?? 0.3) * 1.25} ${p.size ?? 0.3})`} fill={p.flower ?? flowerFill}>
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <path d={PETAL} transform={`rotate(${a})`} />)}
+        </g>
+      )}
+    </g>
+  </g>
+))}

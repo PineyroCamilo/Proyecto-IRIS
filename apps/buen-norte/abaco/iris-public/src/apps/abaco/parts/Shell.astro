@@ -1,0 +1,50 @@
+---
+import '../abaco.css';
+import AdSlot from '../../../components/AdSlot.astro';
+import IrisMark from '../../../components/IrisMark.astro';
+import LanguageList from '../../../components/LanguageList.astro';
+import { href, t } from '../../../i18n';
+import { locales, type Locale } from '../../../i18n/locales';
+import { calcText } from '../i18n';
+import { studioText } from '../i18n/studio';
+import { workspaces, type WorkspaceId } from '../workspaces';
+import Finder from './Finder.astro';
+interface Props { locale: Locale; path: string; tool: string; preview: boolean; text?: string; space?: WorkspaceId }
+const { locale, path, tool, preview, text, space } = Astro.props;
+const s = studioText[locale];
+const still = ['index', 'algebra', 'calculus', 'calculators', 'converters'].includes(tool);
+const x = calcText[locale];
+const d = t(locale);
+const info = locales[locale];
+const index = tool === 'index';
+---
+<div class="ca" data-ca={tool} data-ca-static={still} data-tag={info.tag} data-text={text}>
+  <script is:inline>(function(){var t;try{t=localStorage.getItem("abaco:theme")}catch(e){}document.documentElement.dataset.caTheme=t==="dark"||t==="light"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"})()</script>
+  <header class="ca-bar">
+    <a class="ca-home" href={href(locale, 'products/abaco/')} aria-label={x.ui.back}><IrisMark /></a>
+    {index ? <span class="ca-name">Ábaco</span> : <a class="ca-name" href={href(locale, 'apps/abaco/')}>Ábaco</a>}
+    {preview && <span class="ca-preview">{x.ui.preview}</span>}
+    <nav class="ca-spaces" aria-label={s.nav}>{workspaces.map((w) => <a href={href(locale, `apps/abaco/${w.path}`)} aria-current={w.id === space ? (w.id === tool ? 'page' : 'true') : undefined}>{s.workspaces[w.id].name}</a>)}</nav>
+    {!index && <button type="button" class="ca-find js-only" data-find aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500" /><path d="m15.500 15.500 5 5" /></svg><span>{x.ui.search}</span></button>}
+    <button type="button" class="ca-theme js-only" data-theme-switch data-dark={s.dark} data-light={s.light} aria-label={s.dark}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z" /></svg></button>
+    <details class="lang" data-popover>
+      <summary aria-label={`${d.nav.language}: ${info.name}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.500"><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3.500 9h17M3.500 15h17" /></g></svg>
+        <span>{info.name}</span>
+      </summary>
+      <div class="lang-panel"><LanguageList locale={locale} path={path} /></div>
+    </details>
+  </header>
+  <slot />
+  <p class="sr" role="status" data-live></p>
+  <aside class="ca-foot"><p>{x.ui.privacy}</p><AdSlot placement="app-info" /></aside>
+  {!index && (
+    <dialog class="ca-dialog" data-search aria-label={x.ui.search}>
+      <button type="button" class="ca-close" data-close aria-label={x.ui.close}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+      <Finder locale={locale} id="ca-q" spaces />
+    </dialog>
+  )}
+</div>
+<script>
+  import '../ui/shell.ts';
+</script>

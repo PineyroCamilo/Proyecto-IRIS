@@ -1,0 +1,62 @@
+---
+import type { CalcText } from '../i18n/types';
+import type { Field } from '../tools/types';
+import { symbols } from '../core/units';
+interface Props { field: Field; x: CalcText; modes: readonly string[]; plain: (n: number) => string }
+const { field: f, x, modes, plain } = Astro.props;
+const label = x.l[f.label];
+const shown = f.modes ?? modes;
+const raw = f.value === undefined ? undefined : String(f.value);
+const id = `f-${f.id}`;
+const greek = { theta: 'θ' }[f.sym ?? ''] ?? f.sym;
+---
+<div class={`ca-field ca-f-${f.kind}`} data-modes={f.modes ? shown.join(' ') : undefined} data-id={f.id}>
+  {f.kind === 'number' && (<>
+    <label for={id}>{label}{greek && !label.endsWith(` ${greek}`) && <i dir="ltr">{greek}</i>}{f.optional && <small>{x.ui.optional}</small>}</label>
+    <div class="ca-entry">
+      <input id={id} name={f.id} type="text" inputmode="decimal" autocomplete="off" spellcheck="false" dir="ltr" data-number data-default={raw} value={typeof f.value === 'number' ? plain(f.value) : ''} aria-describedby={`err-${f.id}`} />
+      {(f.rule ?? 'any') === 'any' && <button type="button" data-sign={f.id} aria-label={`${x.ui.sign}: ${label}`}>±</button>}
+      {f.suffix && <span dir="ltr">{f.suffix}</span>}
+      {f.length && <span dir="ltr" data-length>cm</span>}
+    </div>
+  </>)}
+  {f.kind === 'select' && (<>
+    <label for={id}>{label}</label>
+    <select id={id} name={f.id} data-default={raw}>
+      {f.options!.map((o) => <option value={o.id} selected={o.id === f.value}>{o.unit ? `${x.units[o.unit as keyof typeof x.units]} (${symbols[o.unit as keyof typeof symbols]})` : o.label ? x.l[o.label] : o.text}</option>)}
+    </select>
+  </>)}
+  {f.kind === 'date' && (<>
+    <label for={id}>{label}</label>
+    <input id={id} name={f.id} type="date" min="1583-01-01" max="9999-12-31" data-default={raw} aria-describedby={`err-${f.id}`} />
+  </>)}
+  {f.kind === 'check' && <label class="ca-check"><input name={f.id} type="checkbox" data-default="false" /><span>{label}</span></label>}
+  {f.kind === 'list' && (<>
+    <label for={id}>{label}</label>
+    <textarea id={id} name={f.id} rows="5" dir="ltr" spellcheck="false" autocomplete="off" data-default={raw} aria-describedby={`err-${f.id}`}>{raw}</textarea>
+  </>)}
+  {f.kind === 'fraction' && (
+    <fieldset>
+      <legend>{label}</legend>
+      <div class="ca-parts" dir="ltr">
+        {(['w', 'n', 'd'] as const).map((p, i) => (
+          <input class={`ca-${p}`} name={f.id + p} type="text" inputmode="numeric" autocomplete="off" data-number data-default={raw!.split(' ')[i] === '0' ? '' : raw!.split(' ')[i]} value={raw!.split(' ')[i] === '0' ? '' : raw!.split(' ')[i]} aria-label={`${label}: ${{ w: x.ui.wholePart, n: x.ui.numerator, d: x.ui.denominator }[p]}`} aria-describedby={`err-${f.id}${p}`} />
+        ))}
+        <button type="button" data-sign={`${f.id}n`} aria-label={`${x.ui.sign}: ${label}`}>±</button>
+      </div>
+      {['w', 'n', 'd'].map((p) => <p class="ca-error" id={`err-${f.id}${p}`}></p>)}
+    </fieldset>
+  )}
+  {f.kind === 'shifts' && (<>
+    <ol role="list" data-shifts></ol>
+    <button type="button" class="link" data-add-shift>{x.ui.addShift}</button>
+    <template data-shift-row>
+      <li data-shift><fieldset><legend></legend>
+        {(['start', 'end', 'pause'] as const).map((k) => <label><span>{x.ui[k]}</span><input data-part={k} type={k === 'pause' ? 'text' : 'time'} inputmode={k === 'pause' ? 'numeric' : undefined} autocomplete="off" /></label>)}
+        <button type="button" data-remove><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+        {['start', 'end', 'pause'].map((k) => <p class="ca-error" data-error={k}></p>)}
+      </fieldset></li>
+    </template>
+  </>)}
+  {!['fraction', 'shifts', 'check', 'select'].includes(f.kind) && <p class="ca-error" id={`err-${f.id}`}></p>}
+</div>

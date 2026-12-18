@@ -1,0 +1,34 @@
+--- a/package.json
++++ b/package.json
+@@ -26,7 +26,8 @@
+     "test:e2e": "playwright test",
+     "assets": "node scripts/assets.mjs",
+     "test:pixelfit": "playwright test -c playwright.pixelfit.config.ts",
+-    "test:abaco": "playwright test -c playwright.abaco.config.ts"
++    "test:abaco": "playwright test -c playwright.abaco.config.ts",
++    "test:industrial-empire": "playwright test -c playwright.industrial-empire.config.ts"
+   },
+   "description": "IRIS public website",
+   "dependencies": {
+--- a/src/apps/registry.ts
++++ b/src/apps/registry.ts
+@@ -17,4 +17,5 @@
+ export const apps: Partial<Record<ProductSlug, AppEntry>> = {
+   pixelfit: { code: 'OP-001', path: 'apps/pixelfit/', launched: false },
+   abaco: { code: 'OP-004', path: 'apps/abaco/', launched: false, pages: [...workspaces.map((w) => w.path), ...[...casIds, ...toolIds].map((id) => `${id}/`)] },
++  'industrial-empire': { code: 'OP-006', path: 'apps/industrial-empire/', launched: false },
+ };
+--- a/tests/e2e/static.spec.ts
++++ b/tests/e2e/static.spec.ts
+@@ -70,8 +70,8 @@
+ });
+ 
+ test('a tool that isn’t launched is absent from production', async ({ request }) => {
+-  for (const p of ['pixelfit/', 'abaco/', 'abaco/percentage/', 'abaco/graph/', 'abaco/algebra/', 'abaco/geometry/', 'abaco/data/', 'abaco/integral/']) expect((await request.get(`/es/apps/${p}`)).status()).toBe(404);
+-  expect(walk('dist').filter((f) => /apps[\\/]|shots[\\/]|_astro[\\/](pixelfit|shell|graph|tool|math|geometry|data|cas|worker|ops)/i.test(f))).toEqual([]);
+-  for (const p of ['pixelfit', 'abaco']) expect(await (await request.get(`/es/products/${p}/`)).text()).toContain('Planificado');
++  for (const p of ['pixelfit/', 'abaco/', 'abaco/percentage/', 'abaco/graph/', 'abaco/algebra/', 'abaco/geometry/', 'abaco/data/', 'abaco/integral/', 'industrial-empire/']) expect((await request.get(`/es/apps/${p}`)).status()).toBe(404);
++  expect(walk('dist').filter((f) => /apps[\\/]|shots[\\/]|_astro[\\/](pixelfit|industrial|shell|graph|tool|math|geometry|data|cas|worker|ops)/i.test(f))).toEqual([]);
++  for (const p of ['pixelfit', 'abaco', 'industrial-empire']) expect(await (await request.get(`/es/products/${p}/`)).text()).toContain('Planificado');
+   expect(await (await request.get('/sitemap.xml')).text()).not.toContain('/apps/');
+ });

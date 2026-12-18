@@ -1,0 +1,75 @@
+---
+import { href } from '../../../i18n';
+import type { Locale } from '../../../i18n/locales';
+import { examples, type ExampleId } from '../graph/examples';
+import { calcText } from '../i18n';
+import { studioText } from '../i18n/studio';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const x = calcText[locale];
+const s = studioText[locale];
+const g = s.graph;
+// What each key writes; "|" marks where the caret stays.
+const keys: [string, string][] = [['x', 'x'], ['x²', '^2'], ['xⁿ', '^(|)'], ['( )', '(|)'], ['√', '√(|)'], ['| |', 'abs(|)'], ['π', 'π'], ['sin', 'sin(|)'], ['cos', 'cos(|)'], ['ln', 'ln(|)'], ['eˣ', 'e^(|)'], ['≤', '≤'], ['≥', '≥']];
+const panels = [['points', g.points], ['table', g.table], ['view', g.view], ['save', g.save]] as const;
+---
+<div class="ca-studio">
+  <section class="ca-desk">
+    <header class="ca-head"><h1>{s.workspaces.graph.name}</h1><noscript><p class="ca-error">{g.noscript}</p></noscript></header>
+    <div class="js-only">
+      <ol class="ca-lines" role="list" data-lines aria-label={g.lines}></ol>
+      <button type="button" class="ca-add" data-act="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>{g.add}</button>
+      <div class="ca-modes ca-panels" role="group" aria-label={s.workspaces.graph.name}>{panels.map(([id, name]) => <button type="button" data-panel-to={id} aria-pressed={id === 'points' ? 'true' : 'false'}>{name}</button>)}</div>
+      <div data-panel="points" data-points><ul class="ca-points" role="list"></ul><p class="ca-small" data-points-note>{g.pick}</p></div>
+      <div data-panel="table" hidden>
+        <div class="ca-pair"><label>{g.tableFrom}<input type="text" inputmode="text" data-table-set="from" dir="ltr" /></label><label>{g.tableStep}<input type="text" inputmode="decimal" data-table-set="step" dir="ltr" /></label></div>
+        <div class="ca-scroll" data-values tabindex="0" role="region" aria-label={g.table}><table><thead></thead><tbody></tbody></table></div>
+        <button type="button" class="link" data-act="more">{g.tableMore}</button>
+      </div>
+      <div data-panel="view" hidden>
+        <fieldset><legend>{g.angles}</legend><div class="ca-modes" role="radiogroup" aria-label={g.angles}><label><input type="radio" name="deg" value="0" checked /><span>{g.radians}</span></label><label><input type="radio" name="deg" value="1" /><span>{g.degrees}</span></label></div></fieldset>
+        <label class="ca-check"><input type="checkbox" data-pi /><span>{g.pi}</span></label>
+        {([['x', g.xRange], ['y', g.yRange]] as const).map(([axis, name]) => <fieldset><legend>{name}</legend><div class="ca-pair">{[0, 1].map((i) => <input type="text" inputmode="text" data-window={`${axis}${i}`} dir="ltr" aria-label={`${name}: ${i ? g.max : g.min}`} />)}</div></fieldset>)}
+        <button type="button" class="link" data-act="square">{g.square}</button>
+      </div>
+      <div data-panel="save" hidden><div class="ca-form-foot"><button type="button" class="link" data-act="light">{g.saveLight}</button><button type="button" class="link" data-act="dark">{g.saveDark}</button></div><p class="ca-small">{g.saveNote}</p><p class="ca-small">{g.keep}</p></div>
+    </div>
+  </section>
+  <section class="ca-board js-only" aria-label={s.workspaces.graph.name}>
+    <canvas data-canvas tabindex="0" role="img" aria-label={g.empty} aria-describedby="ca-keys"></canvas>
+    <p class="sr" id="ca-keys">{g.keys}</p>
+    <div class="ca-zoom">
+      <button type="button" data-act="in" aria-label={g.zoomIn}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+      <button type="button" data-act="out" aria-label={g.zoomOut}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+      <button type="button" data-act="home" aria-label={g.home}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11.500 8-7 8 7M6.500 10v9.500h11V10" /></svg></button>
+    </div>
+  </section>
+</div>
+<div class="ca-notes ca-manual">
+  <section><h2>{g.help}</h2><ul>{g.helpItems.map((i) => <li>{i}</li>)}</ul></section>
+  <section class="js-only"><h2>{g.example}</h2><div class="ca-examples">{(Object.keys(examples) as ExampleId[]).map((id) => <button type="button" data-example={id}>{g.examples[id]}</button>)}</div></section>
+  <section class="ca-about"><h2>{x.ui.about}</h2><p>{g.about}</p><p>{g.keys}</p></section>
+</div>
+<nav class="ca-next"><a class="link" href={href(locale, 'apps/abaco/')}>{x.ui.index}</a></nav>
+<div class="ca-symbols" data-symbols role="group" aria-label={g.symbols} hidden>
+  {keys.map(([name, put]) => <button type="button" data-put={put}>{name}</button>)}
+  <button type="button" data-put="{x<0: |; x≥0: }" class="ca-wide">{g.piece}</button>
+</div>
+<template data-line>
+  <li>
+    <button type="button" data-toggle><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M3 16C9 2 15 24 29 7" /></svg></button>
+    <div class="ca-write"><div data-math aria-hidden="true" dir="ltr"></div><input type="text" data-text dir="ltr" maxlength="400" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder={g.placeholder} /></div>
+    <bdi data-result dir="ltr"></bdi>
+    <button type="button" data-drop><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+    <p class="ca-error" data-error></p>
+    <p data-missing hidden></p>
+    <div data-slider hidden dir="ltr">
+      <button type="button" data-play><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5v14l11-7z" /><path class="halt" d="M8 5v14M16 5v14" /></svg></button>
+      <input type="range" />
+      <div class="ca-bounds">{([['lo', g.min], ['hi', g.max], ['st', g.step]] as const).map(([k, name]) => <label dir="auto">{name}<input type="text" inputmode="text" data-bound={k} dir="ltr" /></label>)}</div>
+    </div>
+  </li>
+</template>
+<script>
+  import '../graph/ui/studio.ts';
+</script>

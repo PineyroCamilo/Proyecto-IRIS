@@ -1,0 +1,15 @@
+---
+// Contents page of a workspace made of separate tools.
+import type { Locale } from '../../../i18n/locales';
+import { studioText } from '../i18n/studio';
+import type { Category } from '../tools/types';
+import type { WorkspaceId } from '../workspaces';
+import Finder from './Finder.astro';
+interface Props { locale: Locale; id: WorkspaceId; only: readonly Category[] }
+const { locale, id, only } = Astro.props;
+const d = studioText[locale].workspaces[id];
+---
+<div class="ca-index ca-space">
+  <header class="ca-head"><h1>{d.name}</h1><p>{d.lead}</p></header>
+  <Finder locale={locale} id="ca-index" only={only} />
+</div>

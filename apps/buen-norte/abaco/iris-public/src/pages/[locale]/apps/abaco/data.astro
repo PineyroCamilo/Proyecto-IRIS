@@ -1,0 +1,21 @@
+---
+import { isVisible } from '../../../../apps/availability';
+import Data from '../../../../apps/abaco/parts/Data.astro';
+import { dataText } from '../../../../apps/abaco/i18n/data';
+import Shell from '../../../../apps/abaco/parts/Shell.astro';
+import { studioText } from '../../../../apps/abaco/i18n/studio';
+import { apps } from '../../../../apps/registry';
+import { localePaths } from '../../../../i18n';
+import type { Locale } from '../../../../i18n/locales';
+import Base from '../../../../layouts/Base.astro';
+
+const app = apps.abaco!;
+export const getStaticPaths = () => (isVisible(apps.abaco!) ? localePaths() : []);
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = studioText[locale].workspaces.data, path = `${app.path}data/`;
+const text = JSON.stringify(dataText[locale]);
+---
+<Base locale={locale} path={path} title={`${d.name} | Ábaco`} description={`${d.lead} ${dataText[locale].about}`} tone="ivory" noindex={!app.launched} bare>
+  <Shell locale={locale} path={path} tool="data" space="data" preview={!app.launched} text={text}><Data locale={locale} /></Shell>
+</Base>

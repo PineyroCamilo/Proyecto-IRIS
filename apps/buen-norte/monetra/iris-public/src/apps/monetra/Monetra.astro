@@ -1,0 +1,54 @@
+---
+import './monetra.css';
+import {icon} from './icons';
+import LanguageList from '../../components/LanguageList.astro';
+import { href } from '../../i18n';
+import { locales, type Locale } from '../../i18n/locales';
+import { copy } from './i18n';
+import { currencies } from './model';
+interface Props {locale:Locale; preview:boolean}
+const {locale,preview}=Astro.props;
+const t=copy[locale];
+const uiLang=locale==='es'?'es':'en';
+const nav=[['overview',t.overview],['movements',t.movements],['accounts',t.accounts],['plan',t.plan],['settings',t.settings]];
+---
+<div class="monetra" data-monetra data-copy={JSON.stringify(t)} data-locale={locales[locale].tag} data-preview={String(preview)} lang={uiLang} dir="ltr">
+<header class="mn-top">
+ <div class="mn-bar">
+ <a class="mn-brand" href={href(locale,'products/monetra/')}><svg width="39" height="34" viewBox="0 0 39 34" fill="none" aria-hidden="true"><path d="M3 28 11 6l8 22L28 6l8 22" stroke="#2d50e7" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="m19 28 5-12" stroke="#8eaaff" stroke-width="6" stroke-linecap="round"/></svg>Monetra</a>
+ <nav class="mn-nav" aria-label={t.mobileNav}>{nav.slice(0,4).map(([id,label])=><button type="button" data-nav={id}><Fragment set:html={icon(id!)} />{label}</button>)}</nav>
+ <div class="mn-tools">
+ <details class="mn-languages"><summary>{locale.toUpperCase()}</summary><div><LanguageList locale={locale} path="apps/monetra/" /></div></details>
+ <label class="mn-currency"><span class="sr">{t.currency}</span><select data-currency>{currencies.map(c=><option value={c}>{c}</option>)}</select></label>
+ <button type="button" data-toolmask data-action="mask" hidden></button><button type="button" title={t.settings} data-nav="settings" aria-label={t.settings}><Fragment set:html={icon('settings',22)}/></button>
+ </div></div>
+</header>
+<section class="mn-workspace">
+ <div class="mn-demo" data-demo-banner hidden><span>{uiLang==='es'?'Datos de ejemplo':'Sample data'}</span><button data-action="demo" type="button">{t.exitDemo} →</button></div>
+ {locale!=='es'&&locale!=='en'&&<p class="mn-language-note">Monetra is currently available in English and Spanish.</p>}
+ <div class="mn-alert" data-alert role="status" hidden></div>
+ <div class="mn-title-row">
+ <h1 data-heading>{t.overview}</h1>
+ <div class="mn-month-control">
+ <button type="button" data-action="prev" aria-label={t.previous}><Fragment set:html={icon('left',17)}/></button>
+ <label><span data-period></span><input type="month" data-month aria-label={t.month} min="1900-01" max="2199-12"/></label>
+ <button type="button" data-action="next" aria-label={t.next}><Fragment set:html={icon('next',17)}/></button>
+ <button type="button" data-action="today">{t.today}</button></div>
+ <button type="button" class="mn-primary mn-add" data-action="new-movement" aria-label={t.addMovement}><Fragment set:html={icon('plus',21)}/><span>{t.addMovement}</span></button>
+ </div>
+ <div data-view class="mn-view"><noscript>{t.noJs}</noscript></div>
+ <div class="mn-foot"><span>{t.privacy}</span><button type="button" data-action="demo" data-demo-toggle>{t.demo}</button></div>
+</section>
+  <dialog class="mn-dialog" data-dialog aria-labelledby="mn-dialog-title">
+    <form class="mn-form" data-form>
+      <div class="mn-dialog-header"><h2 id="mn-dialog-title"></h2><button type="button" data-action="close" aria-label={t.cancel}>×</button></div>
+      <div data-fields class="mn-fields"></div>
+      <p class="mn-form-error" data-form-error role="alert" hidden></p>
+      <div class="mn-dialog-actions"><button type="button" class="mn-secondary" data-action="close">{t.cancel}</button><button type="submit" class="mn-primary">{t.save}</button></div>
+    </form>
+  </dialog>
+  <input type="file" accept=".json,application/json" data-import hidden />
+</div>
+<script>
+  import './ui';
+</script>

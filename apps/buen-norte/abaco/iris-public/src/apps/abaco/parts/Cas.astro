@@ -1,0 +1,86 @@
+---
+// A tool that shows its working: what to solve on the wall, the answer, its
+// graph and how sure it is on the dark page.
+import { fill, href } from '../../../i18n';
+import type { Locale } from '../../../i18n/locales';
+import { casById, casTools } from '../cas';
+import { contours } from '../contours';
+import { calcText } from '../i18n';
+import { casText } from '../i18n/cas';
+import type { CasId } from '../ids';
+interface Props { locale: Locale; id: CasId }
+const { locale, id } = Astro.props;
+const x = calcText[locale], c = casText[locale], d = x.tools[id], tool = casById(id);
+const siblings = casTools.filter((s) => s.category === tool.category && s.id !== id);
+const other = casTools.filter((s) => s.category !== tool.category).slice(0, 3);
+const typed = tool.fields.some((q) => q.kind === 'expression' || q.kind === 'lines');
+const keys: [string, string][] = id === 'complex-numbers'
+  ? [['i', 'i'], ['x²', '^2'], ['xⁿ', '^(|)'], ['( )', '(|)'], ['√', '√(|)'], ['| |', 'abs(|)'], ['π', 'π'], ['eˣ', 'e^(|)']]
+  : [['x²', '^2'], ['xⁿ', '^(|)'], ['( )', '(|)'], ['√', '√(|)'], ['π', 'π'], ...(tool.fields.some((q) => q.id === 'equation' || q.id === 'equations') ? [['=', '=']] as [string, string][] : []), ...(id === 'equation-solver' ? [['≤', '≤'], ['≥', '≥']] as [string, string][] : []), ...(['integral', 'limit', 'sums-and-sequences'].includes(id) ? [['∞', '∞']] as [string, string][] : []), ['sin', 'sin(|)'], ['cos', 'cos(|)'], ['ln', 'ln(|)'], ['eˣ', 'e^(|)'], ['| |', 'abs(|)']];
+---
+<div class="ca-tool" data-category={tool.category}>
+  <div class={`ca-spread ca-solver ca-is-${id}`}>
+    <header class="ca-head"><h1>{d.name}</h1><p>{d.lead}</p><noscript><p class="ca-error">{x.ui.noscript}</p></noscript></header>
+    <form class="ca-form js-only" data-form autocomplete="off" novalidate aria-label={d.name}>
+      {tool.modes && (tool.modes.length > 4
+        ? <div class="ca-field ca-mode-menu"><label for="f-mode">{c.l.result}</label><select id="f-mode" name="mode">{tool.modes.map((m) => <option value={m.id}>{c.l[m.label]}</option>)}</select></div>
+        : <div class="ca-modes" role="radiogroup" aria-label={d.name}>{tool.modes.map((m, i) => <label><input type="radio" name="mode" value={m.id} checked={i === 0} /><span>{c.l[m.label]}</span></label>)}</div>)}
+      <div class="ca-fields">
+        {tool.fields.map((q, i) => {
+          const wide = i === 0 && q.kind === 'expression';
+          return (
+            <div class:list={['ca-field', `ca-f-${q.kind}`, wide && 'ca-wide-field']} data-field={q.id} data-modes={q.modes?.join(' ')}>
+              {q.kind === 'matrix' || q.kind === 'vector' ? (
+                <fieldset aria-describedby={`err-${q.id}`}>
+                  <legend>{c.l[q.label]}</legend>
+                  {q.kind === 'matrix' && <div class="ca-sizes"><label>{c.ui.rows}<select data-size="rows">{[1, 2, 3, 4, 5].map((n) => <option>{n}</option>)}</select></label><label>{c.ui.columns}<select data-size="columns">{[1, 2, 3, 4, 5].map((n) => <option>{n}</option>)}</select></label></div>}
+                  <div class="ca-cells" data-cells dir="ltr"></div>
+                </fieldset>
+              ) : (<>
+                <label for={`f-${q.id}`}>{c.l[q.label]}{q.optional && <small>({x.ui.optional})</small>}</label>
+                {q.kind === 'select' ? <select id={`f-${q.id}`} name={q.id} data-default={q.value}>{q.options!.map((o) => <option value={o.id} selected={o.id === q.value}>{o.label ? c.l[o.label] : o.text}</option>)}</select>
+                  : q.kind === 'lines' ? <textarea id={`f-${q.id}`} name={q.id} rows="4" dir="ltr" spellcheck="false" autocapitalize="off" data-default={q.value} data-type aria-describedby={`err-${q.id}`} />
+                  : <div class="ca-write" data-show="text"><div data-math dir="ltr" aria-hidden="true"></div><input id={`f-${q.id}`} name={q.id} type="text" dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" data-default={q.value ?? ''} data-type aria-describedby={`err-${q.id}`} /></div>}
+              </>)}
+              <p class="ca-error" id={`err-${q.id}`} data-error={q.id}></p>
+            </div>
+          );
+        })}
+      </div>
+      {typed && <div class="ca-symbols" role="group" aria-label={c.ui.hint} dir="ltr">{keys.map(([name, write]) => <button type="button" data-write={write}>{name}</button>)}</div>}
+      <p class="ca-error" data-general></p>
+      <div class="ca-trials"><h2>{c.ui.examples}</h2><ul role="list" data-examples></ul></div>
+      {typed && <p class="ca-small">{c.ui.hint}</p>}
+    </form>
+    <section class="ca-plate js-only" data-plate data-state="waiting" aria-label={c.l.result}>
+      <div class="ca-result">
+        <p class="ca-label" data-label></p>
+        <div class="ca-answer" data-answer dir="ltr" tabindex="-1"></div>
+        <p class="ca-words" data-words></p>
+        <p class="ca-kind" data-kind-line hidden><b data-kind></b> <span data-check></span></p>
+        <p class="ca-waiting" data-waiting data-loading={c.ui.loading} data-idle={x.ui.waiting}>{c.ui.loading}</p>
+      </div>
+      <svg class="ca-blank" viewBox="0 0 760 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{contours(760, 760, 11, 44, 44).map((p, i) => <path d={p} class={i % 5 === 4 ? 'main' : undefined} />)}</svg>
+      <div class="ca-details">
+        <p class="ca-decimal" data-decimal hidden><span>{c.ui.decimal}</span> <bdi dir="ltr"></bdi></p>
+        <ul class="ca-remarks" role="list" data-remarks></ul>
+        <div class="ca-figure" data-figure hidden></div>
+        <canvas class="ca-curve" data-curve role="img" aria-label={c.ui.figure} hidden></canvas>
+        <dl class="ca-rows" data-rows></dl>
+        <div class="ca-plate-foot"><button type="button" class="link" data-copy>{x.ui.copy}</button><a class="link" data-graph href={href(locale, 'apps/abaco/graph/')} hidden>{c.ui.openGraph}</a></div>
+      </div>
+    </section>
+  </div>
+  <div class="ca-notes">
+    <section class="ca-about"><h2>{x.ui.about}</h2><p>{d.about}</p></section>
+    <section class="ca-working js-only" data-working hidden><h2>{c.ui.steps}</h2><ol role="list" data-steps></ol></section>
+  </div>
+  <nav class="ca-next" aria-label={fill(x.ui.more, { category: x.category[tool.category] })}>
+    <h2>{fill(x.ui.more, { category: x.category[tool.category] })}</h2>
+    <ul role="list">{[...siblings, ...other].map((s) => <li><a href={href(locale, `apps/abaco/${s.id}/`)}>{x.tools[s.id as CasId].name}</a></li>)}</ul>
+    <a class="link" href={href(locale, 'apps/abaco/')}>{x.ui.index}</a>
+  </nav>
+</div>
+<script>
+  import '../cas/ui.ts';
+</script>

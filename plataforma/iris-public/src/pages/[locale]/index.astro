@@ -1,0 +1,156 @@
+---
+import { statusOf } from '../../apps/availability';
+import BrandMark from '../../components/BrandMark.astro';
+import Land from '../../components/Land.astro';
+import Plants from '../../components/Plants.astro';
+import ProductArt from '../../components/ProductArt.astro';
+import IrisMark from '../../components/IrisMark.astro';
+import { brandIds, productBySlug } from '../../content/catalog';
+import { brandHref, brandName, dictionaries, fill, href, localePaths, productHref, productName, t } from '../../i18n';
+import { localeIds, locales, type Locale } from '../../i18n/locales';
+import Base from '../../layouts/Base.astro';
+import { toneOf } from '../../lib/tone';
+
+export const getStaticPaths = localePaths;
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = t(locale);
+const h = d.home;
+// One product per brand. The full list, search and filters live in the catalogue.
+const selection = (['abaco', 'monetra', 'pineyro-marketplace'] as const).map(productBySlug);
+---
+<Base locale={locale} path="" title={h.title} description={d.site.description} tone="carbon">
+  <div class="story" data-story>
+    <div class="story-stage" aria-hidden="true"><div class="story-view"><canvas data-canvas></canvas></div></div>
+
+    <section class="chapter hero tone-carbon" data-chapter="flower" data-tone="carbon">
+      <div class="hero-plant" aria-hidden="true">
+        <svg viewBox="0 0 600 900" preserveAspectRatio="xMidYMin meet" focusable="false">
+          <Plants leafFill="#4d5a3f" stemFill="#78845f" plants={[{ x: 250, y: 900, h: 560, lean: 44, size: 0, leaves: [[560, -190, 46], [470, 200, 44], [330, -60, 38], [250, 96, 32]] }]} />
+        </svg>
+      </div>
+      <div class="hero-world" data-world>
+        <div class="figure hero-flower" data-figure>
+          <button type="button" class="flower-button" aria-label={h.flower} data-flower><IrisMark petals /></button>
+        </div>
+      </div>
+      <div class="hero-text">
+        <h1 class="hero-title">{d.site.slogan}</h1>
+        <div class="hero-foot">
+          <p>{h.lead}</p>
+          <div class="actions">
+            <a class="button" href={href(locale, 'brands/')}>{h.explore}</a>
+            <a class="link" href={href(locale, 'products/')}>{h.discover}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <Land view="dawn" tone="ivory" />
+
+    <section class="chapter purpose tone-ivory" data-chapter="wind" data-tone="ivory">
+      <div class="figure figure-wide" data-figure aria-hidden="true"></div>
+      <div class="chapter-text">
+        <h2>{h.purposeTitle}</h2>
+        <p>{h.purposeText}</p>
+      </div>
+    </section>
+
+    {brandIds.map((b) => (
+      <>
+        {b === 'buen-norte' && <Land view="garden" tone="norte" />}
+        {b === 'pineyro-autos' && <Land view="night" tone="autos" />}
+        <section class={`chapter brand-scene scene-${toneOf[b]} tone-${toneOf[b]}`} data-chapter={b} data-tone={toneOf[b]} data-scrub>
+          <div class="scenery" aria-hidden="true">
+            {b === 'buen-norte' && (
+              <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" focusable="false">
+                <path class="far" fill="#1d4a3c" d="M-80 640C220 500 520 560 800 640S1240 700 1540 520V1000H-80Z" />
+                <path class="mid" fill="#245647" d="M-80 760C260 800 480 640 820 700S1240 820 1540 690V1000H-80Z" />
+                <path class="trail" d="M380 930C560 850 900 850 930 780S700 700 620 660s180-46 232-84" />
+                <Plants leafFill="#2f6552" flowerFill="#93bd88" plants={[
+                  { x: 1290, y: 800, h: 210, lean: -28, size: 0.28, leaves: [[170, 54, 20], [150, -62, 20], [96, 8, 16]] },
+                  { x: 1370, y: 806, h: 130, lean: 16, size: 0.17, leaves: [[104, -34, 14], [88, 34, 13]] },
+                ]} />
+              </svg>
+            )}
+            {b === 'pineyro-autos' && (
+              <svg viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMax slice" focusable="false">
+                <path fill="#102a47" d="M-80 560C240 500 560 520 860 540S1300 520 1540 450V1000H-80Z" />
+                <path fill="#183a5e" d="M1540 480C1330 505 1180 520 1080 548C880 600 640 700 60 1000H1330C1290 850 1290 690 1540 590Z" />
+                <path class="trail" d="M1540 528C1380 548 1240 562 1150 596C1010 650 860 770 690 1000" />
+                <path fill="#0c2139" d="M-80 800C260 730 560 880 900 862S1360 800 1540 830V1000H-80Z" />
+              </svg>
+            )}
+          </div>
+          <div class="figure" data-figure aria-hidden="true">
+            {b === 'open-patio' && (
+              <svg class="cast" viewBox="0 0 120 70" focusable="false">
+                <defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" /><stop offset=".45" stop-color="#fff" stop-opacity=".75" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient><mask id="floor" maskUnits="userSpaceOnUse" x="-260" y="64" width="520" height="62"><rect x="-260" y="64" width="520" height="62" fill="url(#fade)" /></mask></defs>
+                <g mask="url(#floor)"><g class="sunlight">
+                  <path fill="#fbf8ef" d="M5 64H115L-10 130H-190Z" />
+                  <path fill="#cfc8b1" d="M5 64H16L-172 130H-190ZM104 64H115L-10 130H-28ZM37 64H48L-120 130H-138ZM72 64H83L-62 130H-80Z" />
+                </g></g>
+                <g transform="translate(123 66) scale(.092)"><Plants leafFill="#2f4a38" flowerFill="#78845f" stemFill="#2f4a38" plants={[{ x: 0, y: 0, h: 400, lean: 34, size: 0.46, leaves: [[330, 96, 34], [280, -70, 32], [190, 30, 28]] }, { x: 78, y: 12, h: 230, lean: 40, size: 0.28, leaves: [[170, 70, 24], [140, -34, 22]] }]} /></g>
+              </svg>
+            )}
+            {b === 'pineyro-autos' && (
+              <svg class="cast" viewBox="0 0 120 70" focusable="false">
+                <defs><radialGradient id="pool"><stop offset="0" stop-color="#dbe8f8" stop-opacity=".55" /><stop offset="1" stop-color="#dbe8f8" stop-opacity="0" /></radialGradient></defs>
+                <ellipse cx="60" cy="74" rx="56" ry="5" fill="#081729" opacity=".7" />
+                <ellipse cx="14" cy="96" rx="46" ry="13" fill="url(#pool)" /><ellipse cx="88" cy="98" rx="50" ry="14" fill="url(#pool)" />
+                <circle cx="31" cy="44" r="15" fill="url(#pool)" /><circle cx="89" cy="44" r="15" fill="url(#pool)" />
+              </svg>
+            )}
+            <BrandMark brand={b} />
+          </div>
+          <div class="chapter-text">
+            <h2>{brandName(b)}</h2>
+            <p>{d.brands[b].text}</p>
+            <a class="link" href={brandHref(locale, b)}>{fill(d.common.explore, { name: brandName(b) })}</a>
+          </div>
+        </section>
+      </>
+    ))}
+    <Land view="sunrise" tone="ivory" />
+  </div>
+
+  <section class="making tone-ivory" data-tone="ivory">
+    <svg class="rise" viewBox="0 0 1440 1400" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path fill="#ecead9" d="M0 760C180 600 420 560 660 640S1120 900 1440 700V1400H0Z" />
+      <path fill="#e2e4cf" d="M0 1230C300 1290 620 1080 960 1110S1320 1190 1440 1150V1400H0Z" />
+    </svg>
+    <header class="making-head">
+      <h2 data-reveal>{h.shelfTitle}</h2>
+      <p>{h.shelfText}</p>
+      <a class="link" href={href(locale, 'products/')}>{d.common.seeAll}</a>
+    </header>
+    {selection.map((p, i) => (
+      <article class={`piece piece-${i} ink-${toneOf[p.brand]}`} data-scrub>
+        <ProductArt slug={p.slug} />
+        <div class="piece-text">
+          <h3><a href={productHref(locale, p)}>{productName(locale, p)}</a></h3>
+          <p>{d.products[p.slug].tagline}</p>
+          <p class="piece-meta"><span class={`status status-${statusOf(p)}`}>{d.status[statusOf(p)]}</span> <span>{brandName(p.brand)}</span></p>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <section class="origin tone-ivory" data-tone="ivory">
+    <div class="origin-text">
+      <h2 data-reveal>{h.originTitle}</h2>
+      <p>{h.originText}</p>
+      <a class="link" href={href(locale, 'about/')}>{d.about.title}</a>
+    </div>
+    <ul class="chorus" role="list">
+      {localeIds.map((id, i) => (
+        <li class={`line-${i}`}>
+          <a href={href(id)} lang={locales[id].tag} dir={locales[id].dir} hreflang={locales[id].tag} data-set-locale={id} aria-current={id === locale ? 'true' : undefined}>
+            <span class="voice-slogan">{dictionaries[id].site.slogan}</span>
+            <span class="voice-name">{locales[id].name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <Land view="meadow" tone="carbon" />
+</Base>

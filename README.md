@@ -1,16 +1,13 @@
-# IRIS
+# IRIS · Open Patio y Buen Norte
 
-Dos proyectos separados, con despliegues separados.
+Web IRIS V3 del archivo IRIS-Open-Patio-Buen-Norte-V2.zip. La carpeta apps agrupa Industrial Empire V5 y STRATA 0.3 en Open Patio, y Ábaco, PixelFit y Monetra beta en Buen Norte. Se mantienen los códigos y los textos originales del catálogo. En /es/products/ hay enlaces directos a las cinco aplicaciones.
 
-| Carpeta | Qué es | Estado |
-|---|---|---|
-| `iris-public/` | Web corporativa pública, V2.0 | Completa, sin publicar |
-| `iris-control-center/` | Panel privado, V1.1 | Conservado sin cambios |
+## Compilar la versión sin indexación
 
-**Para ver la web:** abrí una terminal en `iris-public`, corré `npm ci`, `npm run build` y `npm run serve`, y entrá a http://localhost:4321/. Requiere Node.js 22.12 o posterior, en Windows o macOS.
+Con Node 26.13 o posterior y npm, ejecutar `sh build.sh` desde la raíz. Dejar PUBLIC_SITE_URL sin definir. La carpeta generado/preview se reconstruye en cada ejecución. Editar los originales en plataforma y apps. Para las pruebas, ejecutar `npm test` desde generado/preview/iris-public.
 
-**Antes de lanzar:** leé `iris-public/docs/PENDIENTES.md`.
+## Cloudflare Workers
 
-**Nunca publiques este ZIP completo.** A la web va solo `iris-public/dist`. El panel va en un host privado con Cloudflare Access.
+Usar la rama main y la raíz del repositorio. Compilar con `sh build.sh` y publicar con `npx wrangler@4 deploy` en la cuenta de destino. Wrangler solo sirve generado/preview/iris-public/dist. Verificar X-Robots-Tag en /es/ y las aplicaciones desde /es/products/. La vista previa es pública aunque pida a los buscadores que no la indexen.
 
-`CLAUDE.md` y `SPEC-PUBLIC-V2.md` son las instrucciones originales del proyecto. `HANDOFF-NOTES.md` registra los cambios de cada entrega.
+Se excluyen el panel privado, los documentos internos y el índice de archivos locales del paquete. El historial de Git conserva la entrega anterior.

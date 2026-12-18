@@ -1,0 +1,56 @@
+---
+import { href } from '../../../i18n';
+import type { Locale } from '../../../i18n/locales';
+import { centers } from '../geometry/model';
+import { examples, tools, type ExampleId } from '../geometry/tools';
+import { calcText } from '../i18n';
+import { geometryText } from '../i18n/geometry';
+import { studioText } from '../i18n/studio';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const x = calcText[locale], s = studioText[locale], g = s.graph, t = geometryText[locale], name = s.workspaces.geometry.name;
+const groups = ['draw', 'build', 'measure', 'move'] as const;
+---
+<div class="ca-studio ca-geometry">
+  <section class="ca-desk">
+    <header class="ca-head"><h1>{name}</h1><noscript><p class="ca-error">{t.l.noscript}</p></noscript></header>
+    <div class="js-only">
+      <div class="ca-modes ca-panels" role="group" aria-label={name}>{groups.map((id, i) => <button type="button" data-group-to={id} aria-pressed={i === 0 ? 'true' : 'false'}>{t.groups[id]}</button>)}</div>
+      {groups.map((id, i) => <div class="ca-tools" data-tools={id} hidden={i > 0} role="group" aria-label={t.groups[id]}>{tools.filter((q) => q.group === id || q.id === 'select').map((q) => <button type="button" data-tool={q.id} aria-pressed={q.id === 'select' ? 'true' : 'false'}><svg viewBox="0 0 24 24" aria-hidden="true"><Fragment set:html={q.icon} /></svg><span>{t.tools[q.id]}</span></button>)}</div>)}
+      <p class="ca-hint" data-hint></p>
+      <div class="ca-extra">
+        <label data-value-box hidden><span data-value-name></span><input type="text" dir="ltr" autocomplete="off" /></label>
+        <label data-which hidden>{t.l.which}<select>{centers.map((c, i) => <option value={c}>{t.centers[i]}</option>)}</select></label>
+        <div data-place hidden><label>{t.l.coordinates}<input type="text" dir="ltr" autocomplete="off" placeholder="(x; y)" /></label><button type="button" class="link" data-act="place">{t.l.place}</button></div>
+        <button type="button" class="link" data-act="close" data-close hidden>{t.l.close}</button>
+      </div>
+      <p class="ca-error" data-note role="status"></p>
+      <section class="ca-inspect" data-inspect hidden><h2></h2><p data-made></p><dl class="ca-rows" data-measures></dl><p class="ca-small" data-trouble></p><div class="ca-pair" data-edit></div></section>
+      <h2 class="ca-sub">{t.l.objects}</h2>
+      <p class="ca-small" data-none>{t.l.none}</p>
+      <ul class="ca-objects" role="list" data-objects></ul>
+      <div class="ca-form-foot"><button type="button" class="link" data-act="undo">{t.l.undo}</button><button type="button" class="link" data-act="redo">{t.l.redo}</button><button type="button" class="link" data-act="clear">{t.l.clear}</button></div>
+      <h2 class="ca-sub">{t.l.view}</h2>
+      {(['grid', 'snap', 'names'] as const).map((k) => <label class="ca-check"><input type="checkbox" checked {...{ [`data-show-${k}`]: '' }} /><span>{t.l[k]}</span></label>)}
+      <div class="ca-form-foot"><button type="button" class="link" data-act="light">{g.saveLight}</button><button type="button" class="link" data-act="dark">{g.saveDark}</button></div>
+      <p class="ca-small">{t.l.rounded}</p>
+    </div>
+  </section>
+  <section class="ca-board js-only" aria-label={name}>
+    <canvas data-canvas tabindex="0" role="img" aria-label={t.l.none} aria-describedby="ca-keys"></canvas>
+    <p class="sr" id="ca-keys">{t.l.keys}</p>
+    <div class="ca-zoom">
+      <button type="button" data-act="in" aria-label={g.zoomIn}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+      <button type="button" data-act="out" aria-label={g.zoomOut}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+      <button type="button" data-act="home" aria-label={g.home}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11.500 8-7 8 7M6.500 10v9.500h11V10" /></svg></button>
+    </div>
+  </section>
+</div>
+<div class="ca-notes ca-manual">
+  <section class="js-only"><h2>{t.l.example}</h2><div class="ca-examples">{(Object.keys(examples) as ExampleId[]).map((id) => <button type="button" data-figure={id}>{t.examples[id]}</button>)}</div></section>
+  <section class="ca-about"><h2>{x.ui.about}</h2><p>{t.l.about}</p><p>{t.l.keys}</p><p>{g.keep}</p></section>
+</div>
+<nav class="ca-next"><a class="link" href={href(locale, 'apps/abaco/')}>{x.ui.index}</a></nav>
+<script>
+  import '../geometry/studio.ts';
+</script>

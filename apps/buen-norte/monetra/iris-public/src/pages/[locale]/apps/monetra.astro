@@ -1,0 +1,17 @@
+---
+import { isVisible } from '../../../apps/availability';
+import { copy } from '../../../apps/monetra/i18n';
+import Monetra from '../../../apps/monetra/Monetra.astro';
+import { apps } from '../../../apps/registry';
+import { localePaths } from '../../../i18n';
+import type { Locale } from '../../../i18n/locales';
+import Base from '../../../layouts/Base.astro';
+const app=apps.monetra ?? {code:'BN-001',path:'apps/monetra/',launched:false};
+export const getStaticPaths=()=>isVisible(apps.monetra??{code:'BN-001',path:'apps/monetra/',launched:false})?localePaths():[];
+interface Props {locale:Locale}
+const {locale}=Astro.props;
+const t=copy[locale];
+---
+<Base locale={locale} path={app.path} title={t.titleMeta} description={t.description} tone="ivory" noindex={!app.launched} bare>
+  <Monetra locale={locale} preview={!app.launched} />
+</Base>

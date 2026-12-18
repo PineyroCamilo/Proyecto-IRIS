@@ -1,0 +1,32 @@
+---
+import { statusOf } from '../../../apps/availability';
+import BrandMark from '../../../components/BrandMark.astro';
+import { brandIds, productsOf } from '../../../content/catalog';
+import { brandHref, brandName, localePaths, productHref, productName, t } from '../../../i18n';
+import type { Locale } from '../../../i18n/locales';
+import Base from '../../../layouts/Base.astro';
+import { toneOf } from '../../../lib/tone';
+
+export const getStaticPaths = localePaths;
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = t(locale);
+const p = d.brandsPage;
+---
+<Base locale={locale} path="brands/" title={p.title} description={p.lead} tone="ivory">
+  <section class="page-head trio-head tone-ivory" data-tone="ivory"><h1>{p.heading}</h1></section>
+  {/* The three brands side by side, so they can be compared without scrolling. */}
+  <div class="trio">
+    <svg class="trio-hill" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V36C1240 150 1010 168 760 96S260 8 0 128Z" /></svg>
+    {brandIds.map((b) => (
+      <section class={`trio-brand trio-${toneOf[b]} tone-${toneOf[b]}`} data-tone={toneOf[b]}>
+        <a class="trio-mark" href={brandHref(locale, b)} tabindex="-1" aria-hidden="true"><BrandMark brand={b} /></a>
+        <h2><a href={brandHref(locale, b)}>{brandName(b)}</a></h2>
+        <p class="trio-line">{d.brands[b].line}</p>
+        <ul role="list">
+          {productsOf(b).map((x) => <li><a href={productHref(locale, x)}>{productName(locale, x)}</a><span class={`status status-${statusOf(x)}`}>{d.status[statusOf(x)]}</span></li>)}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Base>

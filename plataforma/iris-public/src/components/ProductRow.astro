@@ -1,0 +1,28 @@
+---
+// One line of the index: drawing, name, what it does and where it stands.
+// Used by the catalogue and by the related products of every page.
+import { statusOf } from '../apps/availability';
+import type { Product } from '../content/catalog';
+import { brandName, productHref, productName, t } from '../i18n';
+import type { Locale } from '../i18n/locales';
+import { toneOf } from '../lib/tone';
+import ProductArt from './ProductArt.astro';
+interface Props { locale: Locale; product: Product; showBrand?: boolean; search?: boolean }
+const { locale, product, showBrand = false, search = false } = Astro.props;
+const d = t(locale);
+const status = statusOf(product);
+const copy = d.products[product.slug];
+const name = productName(locale, product);
+const haystack = search
+  ? [name, copy.tagline, copy.summary, ...copy.uses, brandName(product.brand), d.types[product.type]].join(' ').toLocaleLowerCase()
+  : undefined;
+---
+<article
+  class:list={['entry', `ink-${toneOf[product.brand]}`]}
+  data-brand={product.brand} data-type={product.type} data-status={status} data-slug={product.slug} data-search={haystack}
+>
+  <ProductArt slug={product.slug} />
+  <h3 class="entry-name"><a href={productHref(locale, product)}>{name}</a></h3>
+  <p class="entry-text">{copy.summary}</p>
+  <p class="entry-state"><span class={`status status-${status}`}>{d.status[status]}</span><span>{showBrand ? brandName(product.brand) : d.types[product.type]}</span></p>
+</article>

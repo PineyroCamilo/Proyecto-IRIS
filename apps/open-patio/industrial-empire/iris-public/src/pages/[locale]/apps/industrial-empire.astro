@@ -1,0 +1,44 @@
+---
+import { isVisible } from '../../../apps/availability';
+import { industrialEmpire as own } from '../../../apps/industrial-empire/app';
+import { empireText } from '../../../apps/industrial-empire/i18n';
+import IndustrialEmpire from '../../../apps/industrial-empire/IndustrialEmpire.astro';
+import { apps } from '../../../apps/registry';
+import { localePaths } from '../../../i18n';
+import { localeIds, locales, type Locale } from '../../../i18n/locales';
+import { absolute, alternates } from '../../../lib/seo';
+
+// No paths, no pages: until it is launched, the game is absent from production.
+const app = apps['industrial-empire'] ?? own;
+export const getStaticPaths = () => (isVisible(apps['industrial-empire'] ?? own) ? localePaths() : []);
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const info = locales[locale], { meta } = empireText[locale], title = `${meta.title} | IRIS`, canonical = absolute(`/${locale}/${app.path}`), image = absolute(`/og/${locale}.png`);
+---
+<!doctype html>
+<html lang={info.tag} dir={info.dir} data-locale={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={meta.description} />
+    {!app.launched && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {alternates(app.path).map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="IRIS" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:locale" content={info.og} />
+    {localeIds.filter((l) => l !== locale).map((l) => <meta property="og:locale:alternate" content={locales[l].og} />)}
+    {image && <><meta property="og:image" content={image} /><meta name="twitter:card" content="summary_large_image" /></>}
+    <meta name="theme-color" content="#202820" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon-48.png" sizes="48x48" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/piazzolla-latin.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <main><IndustrialEmpire locale={locale} path={app.path} preview={!app.launched} /></main>
+  </body>
+</html>

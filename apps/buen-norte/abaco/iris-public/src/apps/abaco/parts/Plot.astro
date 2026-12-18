@@ -1,0 +1,15 @@
+---
+// A real plot, drawn at build time by the same code as Graph Studio.
+import { strokes, breaks, type Window } from '../graph/analyse';
+import { build } from '../graph/model';
+const w: Window = { x: { from: -6.5, to: 6.5 }, y: { from: -3.2, to: 3.8 }, width: 780, height: 420 };
+const lines = build(['3sin(x)*e^(-x^2/18)', 'x^2/4-2', '1/(x-1)'], { decimal: '.', group: ',' }, false);
+const X = (x: number) => ((x - w.x.from) / (w.x.to - w.x.from)) * w.width, Y = (y: number) => ((w.y.to - y) / (w.y.to - w.y.from)) * w.height;
+const paths = lines.map((l) => strokes(l.curve!, w, breaks(l.curve!, w.x)).map((s) => `M${s.map(([x, y]) => `${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join('L')}`).join(''));
+const at = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+---
+<svg class="ca-plot" viewBox={`0 0 ${w.width} ${w.height}`} aria-hidden="true">
+  <g class="grid">{at(-6, 6).map((x) => <path d={`M${X(x)} 0V420`} />)}{at(-3, 3).map((y) => <path d={`M0 ${Y(y)}H780`} />)}</g>
+  <path class="axis" d={`M${X(0)} 0V420M0 ${Y(0)}H780`} /><path class="far" d={`M${X(1)} 0V420`} />
+  {paths.map((d, i) => <path class={`c${i}`} d={d} />)}
+</svg>

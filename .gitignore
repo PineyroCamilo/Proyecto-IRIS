@@ -1,0 +1,12 @@
+/generado/
+/privado/
+node_modules/
+.env
+.env.*
+!.env.example
+.dev.vars
+.wrangler/
+.astro/
+test-results/
+playwright-report/
+.DS_Store

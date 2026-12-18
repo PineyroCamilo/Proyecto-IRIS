@@ -1,0 +1,30 @@
+---
+import { href } from '../../../i18n';
+import type { Locale } from '../../../i18n/locales';
+import { contours } from '../contours';
+import { calcText } from '../i18n';
+import { studioText } from '../i18n/studio';
+import Finder from './Finder.astro';
+import Plot from './Plot.astro';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const x = calcText[locale];
+const s = studioText[locale];
+---
+<div class="ca-index">
+  <div class="ca-cover">
+    <svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{contours(1440, 620).map((d, i) => <path d={d} class={i % 5 === 4 ? 'main' : undefined} />)}</svg>
+    <h1>{x.tagline}</h1>
+    <p>{x.lead}</p>
+  </div>
+  <section class="ca-gate">
+    <div>
+      <h2>{s.workspaces.graph.name}</h2>
+      <p>{s.workspaces.graph.lead}</p>
+      <a class="button" href={href(locale, 'apps/abaco/graph/')}>{s.graph.open}</a>
+    </div>
+    <Plot />
+  </section>
+  <Finder locale={locale} id="ca-index" spaces="studios" />
+  <noscript><p class="ca-none">{x.ui.noscript}</p></noscript>
+</div>

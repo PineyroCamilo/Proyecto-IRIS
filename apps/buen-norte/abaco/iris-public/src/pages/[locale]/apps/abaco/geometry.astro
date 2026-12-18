@@ -1,0 +1,21 @@
+---
+import { isVisible } from '../../../../apps/availability';
+import Geometry from '../../../../apps/abaco/parts/Geometry.astro';
+import { geometryText } from '../../../../apps/abaco/i18n/geometry';
+import Shell from '../../../../apps/abaco/parts/Shell.astro';
+import { studioText } from '../../../../apps/abaco/i18n/studio';
+import { apps } from '../../../../apps/registry';
+import { localePaths } from '../../../../i18n';
+import type { Locale } from '../../../../i18n/locales';
+import Base from '../../../../layouts/Base.astro';
+
+const app = apps.abaco!;
+export const getStaticPaths = () => (isVisible(apps.abaco!) ? localePaths() : []);
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = studioText[locale].workspaces.geometry, path = `${app.path}geometry/`;
+const text = JSON.stringify(geometryText[locale]);
+---
+<Base locale={locale} path={path} title={`${d.name} | Ábaco`} description={`${d.lead} ${geometryText[locale].l.about}`} tone="ivory" noindex={!app.launched} bare>
+  <Shell locale={locale} path={path} tool="geometry" space="geometry" preview={!app.launched} text={text}><Geometry locale={locale} /></Shell>
+</Base>

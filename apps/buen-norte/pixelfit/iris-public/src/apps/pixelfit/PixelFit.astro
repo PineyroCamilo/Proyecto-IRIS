@@ -1,0 +1,192 @@
+---
+import './pixelfit.css';
+import AdSlot from '../../components/AdSlot.astro';
+import IrisMark from '../../components/IrisMark.astro';
+import LanguageList from '../../components/LanguageList.astro';
+import { t } from '../../i18n';
+import { locales, type Locale } from '../../i18n/locales';
+import { PRESETS, RATIOS } from './config';
+import { pixelfitText } from './i18n';
+interface Props { locale: Locale; path: string; productPath: string; preview: boolean }
+const { locale, path, productPath, preview } = Astro.props;
+const x = pixelfitText[locale];
+const d = t(locale);
+const groups = [...new Set(PRESETS.map((p) => p.group))];
+const { tag } = locales[locale];
+const strings = JSON.stringify({ crop: x.crop, size: { enlarged: x.size.enlarged }, format: x.format, result: x.result, batch: x.batch, errors: x.errors });
+---
+<div class="pf tone-patio" data-pf data-state="start" data-view="crop" data-tab="crop" data-tag={tag} data-strings={strings}>
+  <header class="pf-bar">
+    <a class="pf-home" href={productPath} aria-label={x.bar.back}><IrisMark /></a>
+    <h1 class="pf-name">PixelFit</h1>
+    {preview && <span class="pf-preview">{x.start.preview}</span>}
+    <div class="pf-actions">
+      <button type="button" class="pf-tool" data-act="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span>{x.bar.add}</span></button>
+      <button type="button" class="pf-tool" data-act="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.300 6.200M4 5v6h6" /></svg><span>{x.bar.reset}</span></button>
+      <button type="button" class="pf-tool" data-act="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h7l4 4v12H7zM13 4v5h5" /></svg><span>{x.bar.restart}</span></button>
+    </div>
+    <details class="lang" data-popover>
+      <summary aria-label={`${d.nav.language}: ${locales[locale].name}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.500"><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3.500 9h17M3.500 15h17" /></g></svg>
+        <span>{locales[locale].name}</span>
+      </summary>
+      <div class="lang-panel"><LanguageList locale={locale} path={path} /></div>
+    </details>
+  </header>
+
+  <input class="sr" type="file" id="pf-file" data-file multiple accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,image/heic,image/heif,.heic,.heif" tabindex="-1" aria-hidden="true" />
+
+  <div class="pf-errors" data-errors role="alert" hidden>
+    <div><strong>{x.errors.title}</strong><ul data-error-list></ul></div>
+    <button type="button" class="pf-tool" data-act="dismiss" aria-label={x.errors.dismiss}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+  </div>
+
+  <section class="pf-start" data-start>
+    <div class="pf-intro">
+      <p class="pf-tagline">{x.start.tagline}</p>
+      <p class="lead">{x.start.lead}</p>
+      <div class="actions js-only">
+        <button type="button" class="button" data-act="choose">{x.start.choose}</button>
+        <button type="button" class="link" data-act="paste" hidden>{x.start.paste}</button>
+      </div>
+      <noscript><p class="lead">{x.start.noscript}</p></noscript>
+    </div>
+    <button type="button" class="pf-door js-only" data-act="choose" tabindex="-1" aria-hidden="true">
+      <svg viewBox="0 0 640 560" aria-hidden="true">
+        <defs><linearGradient id="pf-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient><mask id="pf-floor" maskUnits="userSpaceOnUse" x="-500" y="380" width="1240" height="180"><rect x="-500" y="380" width="1240" height="180" fill="url(#pf-fade)" /></mask></defs>
+        <g mask="url(#pf-floor)"><path class="pf-light" d="M76 380H564L400 620H-260Z" /><path class="pf-shade" d="M40 380H76L-260 620H-310ZM564 380H600L450 620H400Z" /></g>
+        <path class="pf-arch" d="M40 380V46q0-26 26-26h508q26 0 26 26v334h-36V56H76v324Z" />
+        <ellipse class="pf-lamp" cx="320" cy="84" rx="25" ry="14" />
+        <g class="pf-frame"><path d="M228 190v-34h34M378 156h34v34M412 290v34h-34M262 324h-34v-34" /><path d="M320 210v60M290 240h60" /></g>
+      </svg>
+      <span class="pf-drop"><span>{x.start.drop}</span><span>{x.start.release}</span></span>
+    </button>
+  </section>
+
+  <section class="pf-editor" data-editor tabindex="-1" aria-label="PixelFit" hidden>
+    <div class="pf-stage" data-stage>
+      <div class="pf-view" role="group" aria-label={x.view.label}>
+        <button type="button" data-view-to="crop" aria-pressed="true">{x.view.crop}</button>
+        <button type="button" data-view-to="compare" aria-pressed="false">{x.view.compare}</button>
+      </div>
+      <div class="pf-canvas" data-space>
+        <div class="pf-photo" data-cropper>
+          <div class="pf-clip"><canvas data-source></canvas><div class="pf-veil" data-veil></div></div>
+          <div class="pf-box" data-box tabindex="0" role="group" aria-label={x.crop.area} aria-describedby="pf-hint">
+            <i></i><i></i>
+            {['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map((h) => <span class={`pf-h pf-${h}`} data-handle={h}></span>)}
+          </div>
+        </div>
+        <div class="pf-photo" data-compare hidden>
+          <canvas data-before></canvas>
+          <img data-after alt="" draggable="false" />
+          <span class="pf-tag-before">{x.result.before}</span><span class="pf-tag-after">{x.result.after}</span>
+          <span class="pf-line" aria-hidden="true"></span>
+          <input type="range" min="0" max="100" value="50" step="1" data-divider aria-label={x.result.divider} />
+        </div>
+      </div>
+      <p class="sr" id="pf-hint">{x.crop.hint}</p>
+      <p class="pf-note" data-animated hidden>{x.notes.animated}</p>
+    </div>
+
+    <div class="pf-strip" data-strip-wrap hidden>
+      <ul role="list" data-strip aria-label={x.batch.label}></ul>
+    </div>
+
+    <form class="pf-panel" data-panel autocomplete="off">
+      <div class="pf-tabs" role="group" aria-label="PixelFit">
+        {(['crop', 'size', 'format'] as const).map((k) => <button type="button" data-tab-to={k} aria-pressed={k === 'crop' ? 'true' : 'false'}>{x.tabs[k]}</button>)}
+      </div>
+      <div class="pf-controls">
+        <fieldset class="pf-group" data-group="crop">
+          <legend>{x.tabs.crop}</legend>
+          <div class="pf-ratios" role="radiogroup" aria-label={x.crop.ratio}>
+            <label class="pf-ratio"><input type="radio" name="ratio" value="free" checked /><span class="pf-shape pf-shape-free"></span><span>{x.crop.free}</span></label>
+            {RATIOS.map((r) => (
+              <label class="pf-ratio"><input type="radio" name="ratio" value={r.id} /><span class="pf-shape" style={`--rw:${r.w / Math.max(r.w, r.h)};--rh:${r.h / Math.max(r.w, r.h)}`}></span><span dir="ltr">{r.id}</span></label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="pf-group" data-group="size">
+          <legend>{x.tabs.size}</legend>
+          <label class="pf-field"><span>{x.size.preset}</span>
+            <select name="preset">
+              <option value="">{x.size.none}</option>
+              {groups.map((g) => (
+                <optgroup label={g}>
+                  {PRESETS.filter((p) => p.group === g).map((p) => <option value={p.id}>{`${g}: ${x.size.labels[p.label]}, \u2066${p.w} × ${p.h}\u2069`}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          <div class="pf-seg" role="radiogroup" aria-label={x.size.mode}>
+            {(['original', 'percent', 'pixels'] as const).map((m) => <label><input type="radio" name="mode" value={m} checked={m === 'original'} /><span>{x.size[m]}</span></label>)}
+          </div>
+          <div class="pf-range" data-when="percent" hidden>
+            <input type="range" name="percent" min="5" max="200" value="50" step="5" aria-label={x.size.percent} />
+            <span class="pf-unit"><input type="number" name="percentNumber" min="1" max="400" value="50" inputmode="numeric" aria-label={x.size.percent} /><span>%</span></span>
+          </div>
+          <div class="pf-sides" data-when="pixels" hidden>
+            <label class="pf-field"><span>{x.size.width}</span><span class="pf-unit"><input type="number" name="width" min="1" max="16384" inputmode="numeric" /><span>px</span></span></label>
+            <label class="pf-field"><span>{x.size.height}</span><span class="pf-unit"><input type="number" name="height" min="1" max="16384" inputmode="numeric" /><span>px</span></span></label>
+            <label class="pf-check"><input type="checkbox" name="lock" checked /><span>{x.size.lock}</span></label>
+          </div>
+          <p class="pf-hint" data-enlarged hidden>{x.size.enlarged}</p>
+        </fieldset>
+
+        <fieldset class="pf-group" data-group="format">
+          <legend>{x.tabs.format}</legend>
+          <div class="pf-seg" role="radiogroup" aria-label={x.format.label}>
+            {[['keep', x.format.keep], ['image/jpeg', 'JPEG'], ['image/png', 'PNG'], ['image/webp', 'WebP']].map(([v, l]) => <label><input type="radio" name="format" value={v} checked={v === 'keep'} /><span>{l}</span></label>)}
+          </div>
+          <p class="pf-hint" data-nowebp hidden>{x.format.noWebp}</p>
+          <div data-lossy>
+            <div class="pf-range"><label for="pf-q">{x.format.quality}</label><output data-quality-out>82</output><input id="pf-q" type="range" name="quality" min="10" max="100" value="82" /></div>
+            <label class="pf-field pf-row"><span>{x.format.limit}</span><span class="pf-unit"><input type="number" name="limit" min="5" max="50000" inputmode="numeric" placeholder={x.format.optional} /><span>KB</span></span></label>
+          </div>
+          <p class="pf-hint" data-lossless hidden>{x.format.lossless}</p>
+          <p class="pf-hint" data-weight hidden></p>
+          <label class="pf-field pf-row" data-background hidden><span>{x.format.background}</span><input type="color" name="background" value="#ffffff" /></label>
+        </fieldset>
+      </div>
+
+      <div class="pf-result">
+        <p class="pf-batch" data-batch hidden></p>
+        <dl class="pf-numbers">
+          <div><dt>{x.result.before}</dt><dd><bdi data-before-size></bdi><bdi data-before-weight></bdi></dd></div>
+          <div><dt>{x.result.after}</dt><dd><bdi data-after-size></bdi><bdi data-after-weight></bdi><bdi class="pf-change" data-change></bdi></dd></div>
+        </dl>
+        <div class="pf-download">
+          <button type="button" class="button" data-act="download"><span data-download-label>{x.result.download}</span></button>
+          <button type="button" class="link" data-act="download-one" hidden>{x.result.downloadOne}</button>
+        </div>
+        <progress data-progress max="1" value="0" hidden aria-label={x.result.working}></progress>
+      </div>
+    </form>
+  </section>
+  <p class="sr" role="status" data-live></p>
+
+  <section class="pf-info">
+    <h2>{x.info.title}</h2>
+    <dl>{x.info.items.map((i) => <div><dt>{i.name}</dt><dd>{i.text}</dd></div>)}</dl>
+    <div class="pf-privacy">
+      <h2>{x.info.privacyTitle}</h2>
+      <p>{x.info.privacyText}</p>
+      <p class="pf-small">{x.info.opens}</p>
+    </div>
+    <AdSlot placement="app-info" />
+  </section>
+
+  <dialog class="pf-dialog" data-dialog aria-labelledby="pf-dialog-title">
+    <h2 id="pf-dialog-title">{x.dialog.title}</h2>
+    <p>{x.dialog.text}</p>
+    <div class="actions">
+      <button type="button" class="button" data-act="confirm">{x.dialog.yes}</button>
+      <button type="button" class="link" data-act="cancel">{x.dialog.no}</button>
+    </div>
+  </dialog>
+</div>
+<script>
+  import './ui/app.ts';
+</script>
