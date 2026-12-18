@@ -1,0 +1,24 @@
+---
+import { siteConfig } from '../content/site';
+import { t } from '../i18n';
+import type { Locale } from '../i18n/locales';
+import Base from '../layouts/Base.astro';
+interface Props { locale: Locale; page: 'privacy' | 'terms' | 'accessibility' }
+const { locale, page } = Astro.props;
+const l = t(locale).legal;
+const doc = l[page];
+const draft = !siteConfig.legalReviewed;
+---
+<Base locale={locale} path={`${page}/`} title={doc.title} description={doc.description} tone="ivory" noindex={draft}>
+  <article class="legal tone-ivory" data-tone="ivory">
+    <header>
+      <h1>{doc.title}</h1>
+      <p class="lead">{doc.lead}</p>
+    </header>
+    {draft && <aside class="draft"><strong>{l.draftTitle}</strong><p>{l.draftText}</p></aside>}
+    <div class="legal-body">
+      {doc.sections.map((s) => <section><h2>{s.title}</h2><p>{s.text}</p></section>)}
+      {draft && <section class="pending"><h2>{l.pendingTitle}</h2><ul>{doc.pending.map((p) => <li>{p}</li>)}</ul></section>}
+    </div>
+  </article>
+</Base>

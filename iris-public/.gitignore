@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-local/
+.astro/
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+.wrangler/
+.DS_Store

@@ -1,0 +1,50 @@
+---
+import BrandMark from '../../../components/BrandMark.astro';
+import { brandIds } from '../../../content/catalog';
+import { brandHref, brandName, localePaths, t } from '../../../i18n';
+import type { Locale } from '../../../i18n/locales';
+import Base from '../../../layouts/Base.astro';
+import { toneOf } from '../../../lib/tone';
+
+export const getStaticPaths = localePaths;
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = t(locale);
+const p = d.brandsPage;
+---
+<Base locale={locale} path="brands/" title={p.title} description={p.lead} tone="ivory">
+  <section class="page-head tone-ivory" data-tone="ivory">
+    <h1>{p.heading}</h1>
+    <p class="lead">{p.lead}</p>
+  </section>
+  <div class="bands">
+    {brandIds.map((b) => (
+      <section class={`band tone-${toneOf[b]}`} data-tone={toneOf[b]} data-scrub>
+        <div class="band-mark" aria-hidden="true"><BrandMark brand={b} /></div>
+        <div class="band-text">
+          <h2><a href={brandHref(locale, b)}>{brandName(b)}</a></h2>
+          <p class="chapter-line">{d.brands[b].line}</p>
+          <p>{d.brands[b].intro}</p>
+        </div>
+      </section>
+    ))}
+  </div>
+  <section class="section tone-ivory" data-tone="ivory">
+    <h2 data-reveal>{p.compareTitle}</h2>
+    <table class="compare">
+      <thead>
+        <tr><th scope="col">{p.colBrand}</th><th scope="col">{p.colPurpose}</th><th scope="col">{p.colFind}</th><th scope="col">{p.colToday}</th></tr>
+      </thead>
+      <tbody>
+        {brandIds.map((b) => (
+          <tr>
+            <th scope="row"><a href={brandHref(locale, b)}>{brandName(b)}</a></th>
+            <td data-label={p.colPurpose}>{d.brands[b].purpose}</td>
+            <td data-label={p.colFind}>{d.brands[b].find}</td>
+            <td data-label={p.colToday}>{d.brands[b].today}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+</Base>

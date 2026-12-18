@@ -1,0 +1,9 @@
+---
+import LegalPage from '../../components/LegalPage.astro';
+import { localePaths } from '../../i18n';
+import type { Locale } from '../../i18n/locales';
+
+export const getStaticPaths = localePaths;
+interface Props { locale: Locale }
+---
+<LegalPage locale={Astro.props.locale} page="terms" />

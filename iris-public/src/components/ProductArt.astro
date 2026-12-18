@@ -1,0 +1,155 @@
+---
+// One drawing per product, all built from the same parts as the IRIS marks:
+// ellipses, arches and petals. Colours come from the brand theme on the parent.
+import type { ProductSlug } from '../content/catalog';
+interface Props { slug: ProductSlug; class?: string }
+const { slug, class: className = '' } = Astro.props;
+const i = (n: number) => `--i:${n}`;
+---
+<svg class:list={['art', `art-${slug}`, className]} viewBox="0 0 320 220" aria-hidden="true" focusable="false">
+  {slug === 'pixelfit' && (
+    <>
+      <rect class="soft" x="62" y="34" width="196" height="152" rx="10" />
+      <g class="grow">
+        <rect class="ink" x="96" y="58" width="128" height="104" rx="8" />
+        <ellipse class="accent" cx="190" cy="86" rx="15" ry="12" />
+        <path class="paper" d="M96 148c22-34 40-34 60-8 14-16 30-18 68 10v4q0 8-8 8H104q-8 0-8-8z" />
+      </g>
+      <path class="line corners" d="M62 60V34h26M232 34h26v26M258 160v26h-26M88 186H62v-26" />
+    </>
+  )}
+  {slug === 'timeledger' && (
+    <>
+      {[[58, 150, 'ink'], [84, 96, 'soft'], [110, 190, 'ink'], [136, 62, 'accent'], [162, 124, 'ink']].map(([y, w, c], n) => (
+        <rect class:list={['bar', c as string]} style={i(n)} x="40" y={y} width={w} height="14" rx="7" />
+      ))}
+      <ellipse class="paper" cx="236" cy="84" rx="50" ry="40" />
+      <ellipse class="line" cx="236" cy="84" rx="50" ry="40" />
+      <path class="line hand" d="M236 84V58" /><path class="line" d="M236 84l20 10" />
+    </>
+  )}
+  {slug === 'docpilot' && (
+    <>
+      <g class="fan" style={i(-1)}><path class="soft" d="M104 40h84l28 28v112q0 8-8 8h-104q-8 0-8-8V48q0-8 8-8z" /></g>
+      <g class="fan" style={i(1)}><path class="accent" d="M104 40h84l28 28v112q0 8-8 8h-104q-8 0-8-8V48q0-8 8-8z" /></g>
+      <path class="ink" d="M104 40h84l28 28v112q0 8-8 8h-104q-8 0-8-8V48q0-8 8-8z" />
+      <path class="paper" d="M188 40v20q0 8 8 8h20z" />
+      <path class="line-paper" d="M118 92h76M118 116h76M118 140h48" />
+    </>
+  )}
+  {slug === 'calcatlas' && (
+    <>
+      {[0, 1, 2, 3, 4, 5].map((n) => (
+        <ellipse class:list={['key', n === 4 ? 'accent' : n % 2 ? 'soft' : 'ink']} style={i(n)} cx={84 + (n % 3) * 76} cy={n < 3 ? 70 : 144} rx="33" ry="28" />
+      ))}
+      <path class="line-paper" d="M84 59v22M71 70h26M223 70h26" />
+      <path class="line" d="m150 62 20 16M170 62l-20 16M71 138h26M71 150h26" />
+      <path class="line-paper" d="m151 154 18-20" /><path class="line-paper" d="M152 136h.1M168 152h.1" />
+      <path class="line" d="M226 136c0-8 20-8 20 2 0 8-10 6-10 12M236 160h.1" />
+    </>
+  )}
+  {slug === 'cargo-rush' && (
+    <>
+      <g class="stack">
+        <rect class="ink" x="76" y="112" width="52" height="40" rx="6" />
+        <rect class="accent" x="134" y="112" width="44" height="40" rx="6" />
+        <rect class="soft" x="88" y="72" width="66" height="36" rx="6" />
+        <rect class="ink" x="106" y="38" width="40" height="30" rx="6" />
+      </g>
+      <path class="line" d="M62 160h130V96h30q8 0 12 7l18 29q4 6 4 12v16h-14" />
+      <path class="line" d="M206 110h14l12 20h-26z" />
+      <ellipse class="ink wheel" cx="98" cy="172" rx="17" ry="15" /><ellipse class="ink wheel" cx="222" cy="172" rx="17" ry="15" />
+      <ellipse class="paper" cx="98" cy="172" rx="6" ry="5" /><ellipse class="paper" cx="222" cy="172" rx="6" ry="5" />
+      <path class="line speed" d="M20 100h30M30 124h20M14 148h32" />
+    </>
+  )}
+  {slug === 'industrial-empire' && (
+    <>
+      {[0, 1, 2].map((n) => <ellipse class="soft puff" style={i(n)} cx={100 + n * 24} cy={50 - n * 11} rx={14 + n * 5} ry={10 + n * 3} />)}
+      <path class="accent" d="M82 66h22l4 60H78z" />
+      <path class="ink" d="M58 186v-74h62v-8l46-24v24l46-24v24l46-24v106q0 4-4 4H62q-4 0-4-4z" />
+      <path class="paper" d="M86 190v-28q0-16 14-16t14 16v28z" />
+      <path class="line-paper" d="M146 134h20M190 134h20M146 158h20M190 158h20" />
+    </>
+  )}
+  {slug === 'monetra' && (
+    <>
+      {[[92, 4], [160, 6], [228, 2]].map(([x, count], col) =>
+        Array.from({ length: count as number }, (_, n) => (
+          <g class="coin" style={i(col * 2 + n)}>
+            <ellipse class={n === (count as number) - 1 ? (col === 1 ? 'accent' : 'ink') : n % 2 ? 'ink' : 'soft'} cx={x as number} cy={176 - n * 22} rx="31" ry="14" />
+          </g>
+        )),
+      )}
+      <path class="line" d="M52 96c34-6 60-22 84-50M120 44l18-2 2 18" />
+    </>
+  )}
+  {slug === 'shiftflow' && (
+    <>
+      {Array.from({ length: 7 }, (_, n) => {
+        const tops = [52, 52, 84, 84, 116, 116, 0];
+        return (
+          <>
+            <rect class="soft" x={44 + n * 34} y="40" width="26" height="140" rx="13" />
+            {tops[n] ? <rect class:list={['pill', n > 3 ? 'accent' : 'ink']} style={i(n)} x={44 + n * 34} y={tops[n]} width="26" height="56" rx="13" />
+              : <ellipse class="line" cx={57 + n * 34} cy="110" rx="7" ry="7" />}
+          </>
+        );
+      })}
+    </>
+  )}
+  {slug === 'motorlog' && (
+    <>
+      <path class="soft" d="M50 168a110 110 0 0 1 220 0q0 8-8 8h-32q-8 0-8-8a62 62 0 0 0-124 0q0 8-8 8H58q-8 0-8-8z" />
+      <path class="ink" d="M50 168a110 110 0 0 1 72-103l17 45a62 62 0 0 0-41 58q0 8-8 8H58q-8 0-8-8z" />
+      <g class="needle"><path class="accent" d="M152 166 208 92l-40 84z" /></g>
+      <ellipse class="ink" cx="160" cy="170" rx="17" ry="14" /><ellipse class="paper" cx="160" cy="170" rx="6" ry="5" />
+    </>
+  )}
+  {slug === 'intervalx' && (
+    <>
+      <g class="ring">
+        {Array.from({ length: 8 }, (_, n) => (
+          <ellipse class={n % 2 ? 'accent' : 'ink'} style={i(n)} cx="160" cy="42" rx={n % 2 ? 10 : 17} ry={n % 2 ? 16 : 26} transform={`rotate(${n * 45} 160 110)`} />
+        ))}
+      </g>
+      <path class="ink" d="M147 92q0-6 6-3l27 17q5 4 0 8l-27 17q-6 3-6-3z" />
+    </>
+  )}
+  {slug === 'pineyro-marketplace' && (
+    <>
+      <path class="soft" d="M36 178q0-8 8-8h232q8 0 8 8t-8 8H44q-8 0-8-8z" />
+      <g class="drive">
+        <path class="ink" d="M52 158v-22q0-14 14-17l34-6 32-30q8-8 20-8h36q12 0 20 8l26 28 22 6q14 4 14 18v23q0 6-6 6H58q-6 0-6-6z" />
+        <path class="paper" d="m118 110 24-22q4-4 10-4h10v26zM172 84h14q7 0 12 5l20 21h-46z" />
+        <ellipse class="accent wheel" cx="98" cy="162" rx="21" ry="19" /><ellipse class="accent wheel" cx="222" cy="162" rx="21" ry="19" />
+        <ellipse class="paper" cx="98" cy="162" rx="8" ry="7" /><ellipse class="paper" cx="222" cy="162" rx="8" ry="7" />
+      </g>
+    </>
+  )}
+  {slug === 'pineyro-financing' && (
+    <>
+      {[120, 100, 80, 60, 40, 20].map((h, n) => (
+        <rect class:list={['step', n % 2 ? 'soft' : 'ink']} style={i(n)} x={48 + n * 38} y={184 - h} width="30" height={h} rx="7" />
+      ))}
+      <g class="roll"><ellipse class="accent" cx="218" cy="66" rx="31" ry="27" /><path class="line" d="m207 76 22-20M209 59h.1M227 73h.1" /></g>
+    </>
+  )}
+  {slug === 'pineyro-news' && (
+    <>
+      <rect class="soft" x="84" y="30" width="172" height="150" rx="10" transform="rotate(5 170 105)" />
+      <rect class="ink" x="66" y="40" width="176" height="148" rx="10" />
+      <path class="line-paper thick" d="M84 64h92" />
+      <rect class="accent sheet" x="84" y="84" width="72" height="56" rx="6" />
+      <path class="line-paper" d="M172 88h52M172 106h52M172 124h36M84 158h140M84 172h100" />
+      <path class="paper" d="M98 124v-8q0-4 4-5l7-8q2-3 6-3h14q4 0 6 3l6 8q4 1 4 5v8z" />
+    </>
+  )}
+  {slug === 'pineyro-services' && (
+    <g class="turn">
+      <path class="ink" fill-rule="evenodd" d="M106 62a48 48 0 0 1 46 35h110q6 0 6 6v20q0 6-6 6h-10v20q0 6-6 6h-14q-6 0-6-6v-20h-22v12q0 6-6 6h-14q-6 0-6-6v-12h-20a48 48 0 1 1-46-67Zm-8 35a14 13 0 1 0 0 26 14 13 0 0 0 0-26Z" />
+      <path class="soft" d="M98 72q-30 6-32 34" style="fill:none;stroke:var(--art-soft);stroke-width:6;stroke-linecap:round" />
+      {[0, 1, 2].map((n) => <path class="line spark" style={i(n)} d={['M214 72V50', 'm240 78 14-16', 'm188 78-14-16'][n]} />)}
+    </g>
+  )}
+</svg>

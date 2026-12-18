@@ -1,0 +1,54 @@
+---
+import ProductCard from '../../../components/ProductCard.astro';
+import { brandIds, products, productTypes, statuses } from '../../../content/catalog';
+import { brandName, localePaths, plural, t } from '../../../i18n';
+import { locales, type Locale } from '../../../i18n/locales';
+import Base from '../../../layouts/Base.astro';
+
+export const getStaticPaths = localePaths;
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = t(locale);
+const p = d.productsPage;
+const groups = [
+  { key: 'brand', label: p.brand, options: brandIds.map((b) => ({ value: b as string, label: brandName(b) })) },
+  { key: 'type', label: p.type, options: productTypes.map((x) => ({ value: x as string, label: d.types[x] })) },
+  { key: 'status', label: p.availability, options: statuses.map((x) => ({ value: x as string, label: d.status[x] })) },
+];
+---
+<Base locale={locale} path="products/" title={p.title} description={p.lead} tone="ivory">
+  <section class="page-head tone-ivory" data-tone="ivory">
+    <h1>{p.heading}</h1>
+    <p class="lead">{p.lead}</p>
+  </section>
+  <section class="catalog tone-ivory" data-tone="ivory" data-catalog data-tag={locales[locale].tag} data-count={JSON.stringify(p.count)}>
+    <form class="filters js-only" role="search" aria-label={p.filters} data-filters>
+      <div class="search">
+        <label class="sr" for="q">{d.home.searchLabel}</label>
+        <input id="q" name="q" type="search" placeholder={d.home.searchPlaceholder} autocomplete="off" />
+      </div>
+      {groups.map((g) => (
+        <fieldset>
+          <legend>{g.label}</legend>
+          <div class="chips">
+            {[{ value: '', label: p.all }, ...g.options].map((o) => (
+              <label class="chip"><input type="radio" name={g.key} value={o.value} checked={o.value === ''} /><span>{o.label}</span></label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+    </form>
+    <div class="catalog-bar">
+      <p role="status" data-result>{plural(locale, p.count, products.length)}</p>
+      <button type="button" class="link" data-reset hidden>{p.reset}</button>
+    </div>
+    <div class="grid grid-3" data-grid>
+      {products.map((x) => <ProductCard locale={locale} product={x} heading="h2" search />)}
+    </div>
+    <div class="empty" data-empty hidden>
+      <h2>{p.emptyTitle}</h2>
+      <p>{p.emptyText}</p>
+      <button type="button" class="button" data-reset>{p.reset}</button>
+    </div>
+  </section>
+</Base>

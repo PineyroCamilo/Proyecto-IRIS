@@ -1,0 +1,64 @@
+---
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import External from '../../../components/External.astro';
+import ProductArt from '../../../components/ProductArt.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import { productBySlug, products, type Product } from '../../../content/catalog';
+import { brandHref, brandName, fill, productName, t } from '../../../i18n';
+import { localeIds, type Locale } from '../../../i18n/locales';
+import Base from '../../../layouts/Base.astro';
+import { toneOf } from '../../../lib/tone';
+
+export const getStaticPaths = () => localeIds.flatMap((locale) => products.map((product) => ({ params: { locale, slug: product.slug }, props: { locale, product } })));
+interface Props { locale: Locale; product: Product }
+const { locale, product } = Astro.props;
+const d = t(locale);
+const pp = d.productPage;
+const copy = d.products[product.slug];
+const name = productName(locale, product);
+const brand = brandName(product.brand);
+const tone = toneOf[product.brand];
+// "Services" alone says little in a search result, so descriptive names carry the brand.
+const title = product.name ? `${name}: ${copy.tagline}` : `${name}, ${brand}`;
+---
+<Base locale={locale} path={`products/${product.slug}/`} title={title} description={copy.summary} tone={tone}>
+  <article>
+    <header class={`product-hero tone-${tone}`} data-tone={tone}>
+      <div class="product-hero-text">
+        <Breadcrumb locale={locale} items={[{ label: d.nav.products, path: 'products/' }, { label: brand, path: `brands/${product.brand}/` }]} />
+        <h1>{name}</h1>
+        <p class="chapter-line">{copy.tagline}</p>
+        <p class="lead">{copy.summary}</p>
+        {product.url
+          ? <p class="with-note"><External locale={locale} href={product.url} label={d.common.openService} /><small>{d.common.siteLanguage}</small></p>
+          : <p class="plan-note"><span class="status status-planned">{d.status.planned}</span></p>}
+      </div>
+      <div class="product-hero-art" data-tilt><ProductArt slug={product.slug} /></div>
+    </header>
+    <div class="product-body tone-ivory" data-tone="ivory">
+      <section>
+        <h2 data-reveal>{pp.purpose}</h2>
+        <p class="big">{copy.purpose}</p>
+      </section>
+      <section>
+        <h2 data-reveal>{pp.uses}</h2>
+        <ul class="petal-list" role="list">{copy.uses.map((u) => <li>{u}</li>)}</ul>
+      </section>
+      <section class="product-state">
+        <h2 data-reveal>{pp.planTitle}</h2>
+        <p>{product.status === 'planned' ? d.status.plannedLong : d.status.onlineLong}</p>
+        <p>{product.status === 'planned' ? pp.planText : pp.onlineText}</p>
+        <dl>
+          <div><dt>{pp.brand}</dt><dd><a href={brandHref(locale, product.brand)}>{brand}</a></dd></div>
+          <div><dt>{pp.type}</dt><dd>{d.types[product.type]}</dd></div>
+          <div><dt>{pp.availability}</dt><dd>{d.status[product.status]}</dd></div>
+        </dl>
+      </section>
+    </div>
+  </article>
+  <section class="section related tone-carbon" data-tone="carbon">
+    <h2 data-reveal>{pp.related}</h2>
+    <div class="grid grid-3">{product.related.map((s) => <ProductCard locale={locale} product={productBySlug(s)} />)}</div>
+    <a class="link" href={brandHref(locale, product.brand)}>{fill(pp.moreFrom, { brand })}</a>
+  </section>
+</Base>

@@ -1,0 +1,51 @@
+---
+import { brandIds } from '../content/catalog';
+import { brandHref, brandName, href, t } from '../i18n';
+import { locales, type Locale } from '../i18n/locales';
+import IrisMark from './IrisMark.astro';
+import LanguageList from './LanguageList.astro';
+interface Props { locale: Locale; path: string }
+const { locale, path } = Astro.props;
+const d = t(locale);
+const year = new Intl.DateTimeFormat(`${locales[locale].tag}-u-nu-latn`, { year: 'numeric', timeZone: 'America/Montevideo' }).format(new Date());
+---
+<footer class="footer tone-carbon" data-tone="carbon">
+  <div class="footer-brand">
+    <IrisMark />
+    <p class="footer-name">IRIS</p>
+    <p lang="en" dir="ltr" class="footer-slogan">Good things for everyday life.</p>
+    <p class="footer-origin">{d.site.company}<br />{d.site.origin}</p>
+  </div>
+  <nav aria-labelledby="f-explore">
+    <h2 id="f-explore">{d.footer.explore}</h2>
+    <ul role="list">
+      <li><a href={href(locale)}>{d.nav.home}</a></li>
+      <li><a href={href(locale, 'products/')}>{d.nav.products}</a></li>
+      <li><a href={href(locale, 'about/')}>{d.nav.about}</a></li>
+      <li><a href={href(locale, 'contact/')}>{d.nav.contact}</a></li>
+    </ul>
+  </nav>
+  <nav aria-labelledby="f-brands">
+    <h2 id="f-brands">{d.footer.brands}</h2>
+    <ul role="list">{brandIds.map((b) => <li><a href={brandHref(locale, b)}>{brandName(b)}</a></li>)}</ul>
+  </nav>
+  <nav aria-labelledby="f-legal">
+    <h2 id="f-legal">{d.footer.legal}</h2>
+    <ul role="list">
+      <li><a href={href(locale, 'privacy/')}>{d.footer.privacy}</a></li>
+      <li><a href={href(locale, 'terms/')}>{d.footer.terms}</a></li>
+      <li><a href={href(locale, 'accessibility/')}>{d.footer.accessibility}</a></li>
+    </ul>
+  </nav>
+  <nav aria-labelledby="f-lang">
+    <h2 id="f-lang">{d.footer.languages}</h2>
+    <LanguageList locale={locale} path={path} />
+  </nav>
+  <div class="footer-end">
+    <p>© {year} IRIS</p>
+    <button type="button" class="motion-toggle" data-motion-toggle aria-pressed="true" data-on={d.motion.on} data-off={d.motion.off}>
+      {d.motion.label}: <span data-motion-state>{d.motion.on}</span>
+    </button>
+    <a href="#content">{d.footer.top}</a>
+  </div>
+</footer>

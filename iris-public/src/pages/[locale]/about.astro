@@ -1,0 +1,43 @@
+---
+import BrandMark from '../../components/BrandMark.astro';
+import IrisMark from '../../components/IrisMark.astro';
+import { brandIds } from '../../content/catalog';
+import { brandHref, brandName, href, localePaths, t } from '../../i18n';
+import type { Locale } from '../../i18n/locales';
+import Base from '../../layouts/Base.astro';
+import { toneOf } from '../../lib/tone';
+
+export const getStaticPaths = localePaths;
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = t(locale);
+const a = d.about;
+---
+<Base locale={locale} path="about/" title={a.title} description={a.lead} tone="sage">
+  <section class="about-hero tone-sage" data-tone="sage">
+    <div class="about-flower" aria-hidden="true" data-scrub><IrisMark /></div>
+    <h1>{a.heading}</h1>
+    <p class="lead">{a.lead}</p>
+  </section>
+  <section class="section split tone-ivory" data-tone="ivory">
+    <h2 data-reveal>{a.storyTitle}</h2>
+    <div>{a.story.map((p) => <p class="big">{p}</p>)}</div>
+  </section>
+  <section class="section anatomy tone-carbon" data-tone="carbon" data-anatomy>
+    <div class="anatomy-figure">
+      <IrisMark />
+      <ul role="list">
+        {brandIds.map((b) => <li><a class={`tone-${toneOf[b]}`} href={brandHref(locale, b)}><BrandMark brand={b} /><span>{brandName(b)}</span></a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h2 data-reveal>{a.nameTitle}</h2>
+      <p class="big">{a.nameText}</p>
+    </div>
+  </section>
+  <section class="section tone-ivory" data-tone="ivory">
+    <h2 data-reveal>{a.valuesTitle}</h2>
+    <dl class="values">{a.values.map((v) => <div><dt>{v.name}</dt><dd>{v.text}</dd></div>)}</dl>
+    <a class="button" href={href(locale, 'brands/')}>{a.cta}</a>
+  </section>
+</Base>

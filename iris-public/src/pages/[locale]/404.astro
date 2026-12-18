@@ -1,0 +1,25 @@
+---
+// Written to /{locale}/404.html by scripts/postbuild.mjs, where static hosts look for it.
+import IrisMark from '../../components/IrisMark.astro';
+import { brandIds } from '../../content/catalog';
+import { brandHref, brandName, href, localePaths, t } from '../../i18n';
+import type { Locale } from '../../i18n/locales';
+import Base from '../../layouts/Base.astro';
+
+export const getStaticPaths = localePaths;
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const d = t(locale);
+---
+<Base locale={locale} path="404/" title={d.notFound.title} description={d.notFound.text} tone="carbon" noindex orphan>
+  <section class="lost tone-carbon" data-tone="carbon">
+    <p class="lost-code" aria-hidden="true" dir="ltr"><span>4</span><IrisMark /><span>4</span></p>
+    <h1>{d.notFound.heading}</h1>
+    <p class="lead">{d.notFound.text}</p>
+    <ul role="list" class="lost-links">
+      <li><a class="button" href={href(locale)}>{d.nav.home}</a></li>
+      <li><a class="button button-quiet" href={href(locale, 'products/')}>{d.nav.products}</a></li>
+      {brandIds.map((b) => <li><a class="button button-quiet" href={brandHref(locale, b)}>{brandName(b)}</a></li>)}
+    </ul>
+  </section>
+</Base>

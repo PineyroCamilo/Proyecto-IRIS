@@ -1,0 +1,11 @@
+---
+import { t } from '../i18n';
+import type { Locale } from '../i18n/locales';
+interface Props { locale: Locale; href: string; label: string; class?: string }
+const { locale, href, label, class: className = 'button' } = Astro.props;
+---
+<a class={className} href={href} target="_blank" rel="noopener" hreflang="es">
+  {label}
+  <svg class="out" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.500 1.500h7v7M10 2 2 10" fill="none" stroke="currentColor" stroke-width="1.600" /></svg>
+  <span class="sr">({t(locale).common.newTab})</span>
+</a>

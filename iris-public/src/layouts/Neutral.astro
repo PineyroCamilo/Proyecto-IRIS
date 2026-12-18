@@ -1,0 +1,60 @@
+---
+// Pages outside any locale: the entry at `/` and the root 404.
+import '../styles/global.css';
+import Scripts from '../components/Scripts.astro';
+import IrisMark from '../components/IrisMark.astro';
+import { dictionaries, href } from '../i18n';
+import { localeIds, locales } from '../i18n/locales';
+import { alternates, siteUrl } from '../lib/seo';
+interface Props { lost?: boolean }
+const { lost = false } = Astro.props;
+const title = lost ? '404 | IRIS' : 'IRIS | Good things for everyday life.';
+---
+<!doctype html>
+<html lang="en" dir="ltr" data-entry={lost ? undefined : ''}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={dictionaries.en.site.description} />
+    {(lost || !siteUrl) && <meta name="robots" content="noindex" />}
+    {!lost && siteUrl && <link rel="canonical" href={`${siteUrl}/`} />}
+    {!lost && alternates('').map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={dictionaries.en.site.description} />
+    <meta property="og:type" content="website" />
+    {siteUrl && <><meta property="og:image" content={`${siteUrl}/og/en.png`} /><meta name="twitter:card" content="summary_large_image" /></>}
+    <meta name="theme-color" content="#202820" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon-48.png" sizes="48x48" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script is:inline>
+      (function (r) {
+        var m = null;
+        try { m = localStorage.getItem('iris:motion'); } catch (e) {}
+        if (m !== 'on' && m !== 'off') m = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on';
+        r.dataset.motion = m;
+        r.dataset.js = '';
+      })(document.documentElement);
+    </script>
+  </head>
+  <body class="tone-carbon">
+    <main class="gateway" id="content">
+      <div class="gateway-mark"><IrisMark petals /></div>
+      <h1>{lost ? '404' : 'IRIS'}</h1>
+      <nav aria-label="Languages">
+        <ul class="voices" role="list">
+          {localeIds.map((id, i) => (
+            <li style={`--i:${i}`}>
+              <a href={href(id)} lang={locales[id].tag} dir={locales[id].dir} hreflang={locales[id].tag} data-set-locale={id}>
+                <span class="voice-slogan">{lost ? dictionaries[id].notFound.heading : dictionaries[id].site.slogan}</span>
+                <span class="voice-name">{dictionaries[id].gateway.continue}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </main>
+    <Scripts />
+  </body>
+</html>
