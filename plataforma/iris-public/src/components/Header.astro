@@ -1,5 +1,4 @@
 ---
-import { statusOf } from '../apps/availability';
 import { brandIds, productsOf } from '../content/catalog';
 import { brandHref, brandName, href, productHref, productName, t } from '../i18n';
 import { locales, type Locale } from '../i18n/locales';
@@ -38,7 +37,7 @@ const state = (p: string) => (current === null ? undefined : current === p ? 'pa
                     <a class="site-brand" href={brandHref(locale, b)}><BrandMark brand={b} /><span>{brandName(b)}</span></a>
                     <ul role="list">
                       {productsOf(b).map((p) => (
-                        <li><a href={productHref(locale, p)} aria-current={state(`products/${p.slug}/`)}>{productName(locale, p)}{statusOf(p) !== 'planned' && <span class={`status status-${statusOf(p)}`}>{d.status[statusOf(p)]}</span>}</a></li>
+                        <li><a href={productHref(locale, p)} aria-current={state(`products/${p.slug}/`)}>{productName(locale, p)}</a></li>
                       ))}
                     </ul>
                   </div>

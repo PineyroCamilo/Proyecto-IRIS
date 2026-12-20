@@ -156,3 +156,16 @@
   .chorus a { flex-direction: column; gap: 0; white-space: normal; }
   .land-garden svg { height: 34svh; } .land-night svg { height: 22svh; } .land-sunrise svg { height: 46svh; }
 }
+
+/* Para usar hoy: three pieces on one line, same art box, same baseline. */
+.making-head { grid-column: 1 / -1; grid-row: 1; margin-block-end: clamp(32px, 4vw, 64px); }
+.piece-0, .piece-1, .piece-2 { grid-row: 2; display: grid; grid-template-columns: none; align-content: start; gap: var(--s3); margin: 0; }
+.piece-0 { grid-column: 1 / 5; } .piece-1 { grid-column: 5 / 9; } .piece-2 { grid-column: 9 / 13; }
+.piece-0 .piece-text, .piece-2 .piece-text { margin: 0; padding: 0; }
+.piece-2 .art { order: 0; width: 100%; margin: 0; }
+.piece .art { aspect-ratio: 320 / 220; height: auto; }
+.making { padding-block-end: clamp(64px, 8vw, 140px); }
+@media (max-width: 899px) {
+  .piece-0, .piece-1, .piece-2 { grid-column: 1 / -1; grid-row: auto; margin-block-end: 40px; }
+  .piece .art { max-width: 420px; }
+}

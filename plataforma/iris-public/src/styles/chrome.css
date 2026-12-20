@@ -27,13 +27,12 @@ summary::-webkit-details-marker { display: none; }
 .nav li { display: flex; align-items: center; }
 .nav li li { display: block; }
 .site summary { display: grid; place-items: center; width: 36px; height: 44px; margin-inline-start: -8px; border-radius: 8px; }
-.site-panel { position: absolute; inset: 72px 0 auto; display: grid; grid-template-columns: 1.350fr 1fr 1fr; gap: 0 5vw; padding: clamp(28px, 3vw, 48px) var(--gut) clamp(36px, 4vw, 64px); border-end-start-radius: clamp(48px, 9vw, 150px); max-height: calc(100svh - 72px); overflow: auto; }
+.site-panel { position: absolute; inset: 72px 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 5vw; padding: clamp(28px, 3vw, 48px) var(--gut) clamp(36px, 4vw, 64px); border-end-start-radius: clamp(48px, 9vw, 150px); max-height: calc(100svh - 72px); overflow: auto; }
 .site-panel a { position: static; }
 .site-panel a::after { content: none; }
 .site-brand { display: flex !important; align-items: center; gap: 16px; padding: 0 !important; margin-block-end: 12px; font: var(--display-weight) clamp(1.500rem, 1.900vw, 1.900rem)/1.200 var(--display); letter-spacing: var(--tight); }
 .site-brand svg { width: 52px; flex: none; }
-.site-panel .nav ul, .site-panel ul { display: block; columns: 2; column-gap: 28px; }
-.site-panel > :not(:first-child) ul { columns: 1; }
+.site-panel .nav ul, .site-panel ul { display: grid; gap: 2px; padding-inline-start: 68px; }
 .site-panel li { break-inside: avoid; }
 .site-panel li a { gap: 14px; min-height: 40px; padding: 4px 0; }
 .site-panel li .status { color: var(--accent); font-size: var(--small); }
