@@ -19,7 +19,6 @@ const name = brandName(brand);
 const tone = toneOf[brand];
 const url = brands[brand].url;
 const items = productsOf(brand);
-const open = items.some((p) => statusOf(p) !== 'planned');
 const others = brandIds.filter((b) => b !== brand);
 ---
 <Base locale={locale} path={`brands/${brand}/`} title={`${name}: ${copy.kind}`} description={copy.intro} tone={tone}>
@@ -36,24 +35,34 @@ const others = brandIds.filter((b) => b !== brand);
   </section>
 
   {brand === 'open-patio' && (
-    /* The mark of the brand is an arch with a light inside: here every product has its own. */
-    <section class="arcade tone-patio" data-tone="patio">
-      <header class="list-head"><h2 data-reveal>{copy.listTitle}</h2><p>{open ? d.brands['open-patio'].lit : d.status.plannedMany}</p></header>
-      <ul role="list">
-        {items.map((p) => (
-          <li class:list={['door', statusOf(p) !== 'planned' && 'is-lit']}>
-            <div class="door-way"><ProductArt slug={p.slug} /></div>
-            <h3><a href={productHref(locale, p)}>{productName(locale, p)}</a></h3>
-            <p>{d.products[p.slug].tagline}</p>
-            <p class="entry-state"><span class={`status status-${statusOf(p)}`}>{d.status[statusOf(p)]}</span><span>{d.types[p.type]}</span></p>
-          </li>
-        ))}
-      </ul>
+    /* Each game owns the screen: its own world, its name and one way in. */
+    <section class="showcase" aria-labelledby="games-title">
+      <header class="list-head showcase-head tone-patio" data-tone="patio"><h2 id="games-title" data-reveal>{copy.listTitle}</h2><p>{copy.lit}</p></header>
+      {items.map((p, i) => (
+        <article class={`game tone-carbon ${i % 2 ? 'game-end' : 'game-start'}`} data-tone="carbon">
+          {p.cover && (
+            <picture class="game-art">
+              <source media="(max-width: 699px)" srcset={`${p.cover}-small.webp`} />
+              <img src={`${p.cover}.webp`} alt="" width="1920" height="1080" loading={i ? 'lazy' : 'eager'} decoding="async" />
+            </picture>
+          )}
+          <div class="game-text">
+            <p class="game-kicker"><span class={`status status-${statusOf(p)}`}>{d.status[statusOf(p)]}</span><span>{d.types[p.type]}</span></p>
+            <h3 data-reveal>{productName(locale, p)}</h3>
+            <p class="game-tag">{d.products[p.slug].tagline}</p>
+            <p class="game-sum">{d.products[p.slug].summary}</p>
+            <p class="game-actions">
+              {p.url && <a class="button game-play" href={`${p.url}${locale}/`}>{fill(d.common.play, { name: productName(locale, p) })}</a>}
+              <a class="link game-more" href={productHref(locale, p)}>{fill(d.common.explore, { name: productName(locale, p) })}</a>
+            </p>
+          </div>
+        </article>
+      ))}
     </section>
   )}
   {brand === 'buen-norte' && (
     <section class="route tone-norte" data-tone="norte" data-scrub>
-      <header class="list-head"><h2 data-reveal>{copy.listTitle}</h2><p>{d.status.plannedMany}</p></header>
+      <header class="list-head"><h2 data-reveal>{copy.listTitle}</h2><p>{d.brands['buen-norte'].lit}</p></header>
       <div class="route-map">
         <svg class="route-line" viewBox="0 0 100 24" aria-hidden="true"><path class="trail" d="M0 12.500C5 12.500 7 13.700 12 13.700C21 13.700 26 18.100 35 18.100C44 18.100 48 15.700 57 15.700C66 15.700 71 19.700 80 19.700C88 19.700 93 17 100 16" /></svg>
         <ol role="list">

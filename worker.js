@@ -47,8 +47,10 @@ export default {
     const app=host.endsWith('.'+ZONE)?host.slice(0,-(ZONE.length+1)):null;
     if(app&&APPS.includes(app)){
       const seg=path.split('/').filter(Boolean);
-      if(seg.length===0){url.pathname=`/${lang(request)}/apps/${app}/`;return asset(request,env,url);}
-      if(seg.length===1&&LANGS.includes(seg[0])){url.pathname=`/${seg[0]}/apps/${app}/`;return asset(request,env,url);}
+      // Algunas apps existen en menos idiomas (STRATA solo en español): si falta, se abre en español.
+      const home=async l=>{url.pathname=`/${l}/apps/${app}/`;const res=await asset(request,env,url);if(res.status!==404||l==='es')return res;url.pathname=`/es/apps/${app}/`;return asset(request,env,url);};
+      if(seg.length===0)return home(lang(request));
+      if(seg.length===1&&LANGS.includes(seg[0]))return home(seg[0]);
       if(LANGS.includes(seg[0])&&seg[1]==='apps'&&seg[2]){
         if(seg[2]===app)return asset(request,env,url);
         if(APPS.includes(seg[2]))return redirect(`https://${seg[2]}.${ZONE}${path}${url.search}`,302);

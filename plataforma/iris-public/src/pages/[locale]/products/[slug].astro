@@ -26,17 +26,18 @@ const title = product.name ? `${name}: ${copy.tagline}` : `${name}, ${brand}`;
 ---
 <Base locale={locale} path={`products/${product.slug}/`} title={title} description={copy.summary} tone={tone}>
   <article>
-    <header class:list={['product-hero', `tone-${tone}`, app && 'has-shot']} data-tone={tone}>
+    <header class:list={['product-hero', `tone-${tone}`, (app || product.cover) && 'has-shot']} data-tone={tone}>
       <div class="product-hero-text">
         <Breadcrumb locale={locale} items={[{ label: d.nav.products, path: 'products/' }, { label: brand, path: `brands/${product.brand}/` }]} />
         <h1>{name}</h1>
         <p class="chapter-line">{copy.tagline}</p>
         <p class="lead">{copy.summary}</p>
         {app && <p class="with-note"><a class="button" href={href(locale, app.path)}>{fill(d.common.openApp, { name })}</a><small>{status === 'preview' ? d.status.previewLong : d.status.appLong}</small></p>}
-        {!app && product.url && <p class="with-note"><External locale={locale} href={product.url} label={d.common.openService} /><small>{d.common.siteLanguage}</small></p>}
+        {!app && product.url && product.type === 'game' && <p class="with-note"><a class="button" href={`${product.url}${locale}/`}>{fill(d.common.play, { name })}</a><small>{d.status.previewLong}</small></p>}
+        {!app && product.url && product.type !== 'game' && <p class="with-note"><External locale={locale} href={product.url} label={d.common.openService} /><small>{d.common.siteLanguage}</small></p>}
         {!app && !product.url && <p class="plan-note"><span class="status status-planned">{d.status.planned}</span><span>{d.types[product.type]}</span></p>}
       </div>
-      {!app && <div class="product-hero-art" data-tilt><ProductArt slug={product.slug} /></div>}
+      {!app && !product.cover && <div class="product-hero-art" data-tilt><ProductArt slug={product.slug} /></div>}
     </header>
     {app && (
       /* The real tool, photographed by scripts/shots.mjs in each language. */
@@ -49,13 +50,23 @@ const title = product.name ? `${name}: ${copy.tagline}` : `${name}, ${brand}`;
         </a>
       </figure>
     )}
+    {!app && product.cover && product.url && (
+      <figure class={`shot tone-ivory shot-${tone}`} data-tone="ivory">
+        <a href={`${product.url}${locale}/`} aria-label={fill(d.common.play, { name })}>
+          <picture>
+            <source media="(max-width: 699px)" srcset={`${product.cover}-small.webp`} />
+            <img src={`${product.cover}.webp`} width="1920" height="1080" alt={fill(pp.shot, { name })} />
+          </picture>
+        </a>
+      </figure>
+    )}
     <div class="product-body tone-ivory" data-tone="ivory">
       <p class="product-purpose">{copy.purpose}</p>
       <section>
         <h2>{pp.uses}</h2>
         <ul role="list">{copy.uses.map((u) => <li>{u}</li>)}</ul>
       </section>
-      {!app && (
+      {!app && product.type === 'service' && (
         <section>
           <h2>{pp.planTitle}</h2>
           <p>{product.status === 'planned' ? d.status.plannedLong : d.status.onlineLong}</p>

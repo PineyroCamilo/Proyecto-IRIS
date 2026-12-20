@@ -25,15 +25,6 @@ const inOrder = (b: (typeof brandIds)[number]) => productsOf(b).toSorted((x, y) 
   <section class="page-head catalog-head tone-ivory" data-tone="ivory">
     <h1>{p.heading}</h1>
     <p class="lead">{p.lead}</p>
-    {locale === 'es' && !import.meta.env.PUBLIC_SITE_URL && (
-      <nav aria-label="Probar aplicaciones" class="iris-app-links">
-        <a href="/es/apps/industrial-empire/">Industrial Empire</a>
-        <a href="/es/apps/strata/">STRATA</a>
-        <a href="/es/apps/abaco/">Ábaco</a>
-        <a href="/es/apps/pixelfit/">PixelFit</a>
-        <a href="/es/apps/monetra/">Monetra β</a>
-      </nav>
-    )}
   </section>
   <section class="catalog tone-ivory" data-tone="ivory" data-catalog data-tag={locales[locale].tag} data-count={JSON.stringify(p.count)}>
     <form class="filters js-only" role="search" aria-label={p.filters} data-filters>
@@ -72,7 +63,3 @@ const inOrder = (b: (typeof brandIds)[number]) => productsOf(b).toSorted((x, y) 
   </section>
 </Base>
 
-<style>
-.iris-app-links { display:flex; flex-wrap:wrap; gap:.65rem 1.3rem; margin-top:1.4rem; }
-.iris-app-links a { text-decoration:underline; text-underline-offset:.25em; padding-block:.35rem; }
-</style>

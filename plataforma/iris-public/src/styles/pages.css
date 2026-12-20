@@ -279,3 +279,31 @@ html:lang(ar) .brand-hero h1, html:lang(hi) .brand-hero h1, html:lang(zh) .brand
   .pick .drop { inset-inline: calc(var(--gut) * -1); inset-block-start: 100%; padding-inline: calc(var(--gut) - 18px); }
   .filters [data-result] { margin-inline-start: 10px; min-height: 44px; display: flex; align-items: center; }
 }
+
+/* Open Patio · each game owns the screen (key art, name, one way in). */
+.showcase-head { padding: clamp(24px, 3vw, 48px) var(--gut) clamp(28px, 3vw, 44px); }
+.game { position: relative; isolation: isolate; display: grid; align-items: end; min-height: min(92svh, 980px); padding: clamp(28px, 5vw, 84px) var(--gut); overflow: hidden; background: var(--carbon); color: var(--ivory); }
+.game + .game { border-block-start: 1px solid #f5f1e61f; }
+.game-art { position: absolute; inset: 0; z-index: -2; }
+.game-art img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); transition: transform 1.800s cubic-bezier(.2, .7, .2, 1); }
+.game::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, #141a12f2 0%, #141a12b3 26%, #141a1200 62%); }
+.game-start::after { background: linear-gradient(to top, #141a12f2 0%, #141a1299 28%, #141a1200 62%), linear-gradient(to right, #141a12cc, #141a1200 55%); }
+.game-end::after { background: linear-gradient(to top, #141a12f2 0%, #141a1299 28%, #141a1200 62%), linear-gradient(to left, #141a12cc, #141a1200 55%); }
+:dir(rtl) .game-start::after { background: linear-gradient(to top, #141a12f2 0%, #141a1299 28%, #141a1200 62%), linear-gradient(to left, #141a12cc, #141a1200 55%); }
+:dir(rtl) .game-end::after { background: linear-gradient(to top, #141a12f2 0%, #141a1299 28%, #141a1200 62%), linear-gradient(to right, #141a12cc, #141a1200 55%); }
+.game-text { display: grid; gap: 12px; max-width: 36rem; }
+.game-end .game-text { justify-self: end; }
+.game-kicker { display: flex; gap: 14px; align-items: center; font-size: .9375rem; color: #e9e4d6cc; }
+.game h3 { font: var(--display-weight) clamp(3.200rem, 9vw, 8.500rem)/.92 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+.game-tag { font: var(--display-weight) clamp(1.350rem, 2.100vw, 1.900rem)/1.200 var(--display); }
+.game-sum { font-size: 1.0625rem; line-height: 1.500; color: #e9e4d6d9; max-width: 32rem; }
+.game-actions { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; margin-block-start: 10px; }
+.game-play { background: var(--ivory); color: var(--carbon); }
+.game-more { color: var(--ivory); }
+[data-motion=on] .game:is(:hover, :focus-within) .game-art img { transform: scale(1.015); }
+@media (max-width: 699px) {
+  .game { min-height: 86svh; align-items: end; }
+  .game-end .game-text { justify-self: start; }
+  .game::after, .game-start::after, .game-end::after { background: linear-gradient(to top, #141a12f7 0%, #141a12c7 40%, #141a1200 78%); }
+}
+@media (prefers-reduced-motion: reduce) { .game-art img { transform: none; transition: none; } }

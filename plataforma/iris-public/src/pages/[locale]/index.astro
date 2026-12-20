@@ -17,7 +17,7 @@ const { locale } = Astro.props;
 const d = t(locale);
 const h = d.home;
 // One product per brand. The full list, search and filters live in the catalogue.
-const selection = (['abaco', 'monetra', 'pineyro-marketplace'] as const).map(productBySlug);
+const selection = (['strata', 'abaco', 'pineyro-marketplace'] as const).map(productBySlug);
 ---
 <Base locale={locale} path="" title={h.title} description={d.site.description} tone="carbon">
   <div class="story" data-story>

@@ -7,6 +7,16 @@ const { slug, class: className = '' } = Astro.props;
 const i = (n: number) => `--i:${n}`;
 ---
 <svg class:list={['art', `art-${slug}`, className]} viewBox="0 0 320 220" aria-hidden="true" focusable="false">
+  {slug === 'strata' && (
+    <>
+      <path class="soft" d="M20 96q70-26 140-8t140-6v122H20z" />
+      <path class="line" d="M20 128q70-18 140-4t140-6M20 160q70-14 140-2t140-8" />
+      <path class="ink" d="M150 196l24-62 24 62z" />
+      <path class="accent" d="M174 134l10 26-10 36-10-36z" />
+      <path class="accent" d="M118 196l14-34 14 34z" /><path class="accent" d="M206 196l10-24 10 24z" />
+      <path class="line" d="M60 74l30-34 30 34" /><ellipse class="paper" cx="90" cy="62" rx="7" ry="6" />
+    </>
+  )}
   {slug === 'pixelfit' && (
     <>
       <rect class="soft" x="62" y="34" width="196" height="152" rx="10" />
@@ -16,25 +26,6 @@ const i = (n: number) => `--i:${n}`;
         <path class="paper" d="M96 148c22-34 40-34 60-8 14-16 30-18 68 10v4q0 8-8 8H104q-8 0-8-8z" />
       </g>
       <path class="line corners" d="M62 60V34h26M232 34h26v26M258 160v26h-26M88 186H62v-26" />
-    </>
-  )}
-  {slug === 'timeledger' && (
-    <>
-      {[[58, 150, 'ink'], [84, 96, 'soft'], [110, 190, 'ink'], [136, 62, 'accent'], [162, 124, 'ink']].map(([y, w, c], n) => (
-        <rect class:list={['bar', c as string]} style={i(n)} x="40" y={y} width={w} height="14" rx="7" />
-      ))}
-      <ellipse class="paper" cx="236" cy="84" rx="50" ry="40" />
-      <ellipse class="line" cx="236" cy="84" rx="50" ry="40" />
-      <path class="line hand" d="M236 84V58" /><path class="line" d="M236 84l20 10" />
-    </>
-  )}
-  {slug === 'docpilot' && (
-    <>
-      <g class="fan" style={i(-1)}><path class="soft" d="M104 40h84l28 28v112q0 8-8 8h-104q-8 0-8-8V48q0-8 8-8z" /></g>
-      <g class="fan" style={i(1)}><path class="accent" d="M104 40h84l28 28v112q0 8-8 8h-104q-8 0-8-8V48q0-8 8-8z" /></g>
-      <path class="ink" d="M104 40h84l28 28v112q0 8-8 8h-104q-8 0-8-8V48q0-8 8-8z" />
-      <path class="paper" d="M188 40v20q0 8 8 8h20z" />
-      <path class="line-paper" d="M118 92h76M118 116h76M118 140h48" />
     </>
   )}
   {slug === 'abaco' && (
@@ -48,21 +39,6 @@ const i = (n: number) => `--i:${n}`;
         </>
       ))}
       <path class="line thick" d="M56 186V44q0-8 8-8h192q8 0 8 8v142zM56 186H40M264 186h16" />
-    </>
-  )}
-  {slug === 'cargo-rush' && (
-    <>
-      <g class="stack">
-        <rect class="ink" x="76" y="112" width="52" height="40" rx="6" />
-        <rect class="accent" x="134" y="112" width="44" height="40" rx="6" />
-        <rect class="soft" x="88" y="72" width="66" height="36" rx="6" />
-        <rect class="ink" x="106" y="38" width="40" height="30" rx="6" />
-      </g>
-      <path class="line" d="M62 160h130V96h30q8 0 12 7l18 29q4 6 4 12v16h-14" />
-      <path class="line" d="M206 110h14l12 20h-26z" />
-      <ellipse class="ink wheel" cx="98" cy="172" rx="17" ry="15" /><ellipse class="ink wheel" cx="222" cy="172" rx="17" ry="15" />
-      <ellipse class="paper" cx="98" cy="172" rx="6" ry="5" /><ellipse class="paper" cx="222" cy="172" rx="6" ry="5" />
-      <path class="line speed" d="M20 100h30M30 124h20M14 148h32" />
     </>
   )}
   {slug === 'industrial-empire' && (
@@ -84,38 +60,6 @@ const i = (n: number) => `--i:${n}`;
         )),
       )}
       <path class="line" d="M52 96c34-6 60-22 84-50M120 44l18-2 2 18" />
-    </>
-  )}
-  {slug === 'shiftflow' && (
-    <>
-      {Array.from({ length: 7 }, (_, n) => {
-        const tops = [52, 52, 84, 84, 116, 116, 0];
-        return (
-          <>
-            <rect class="soft" x={44 + n * 34} y="40" width="26" height="140" rx="13" />
-            {tops[n] ? <rect class:list={['pill', n > 3 ? 'accent' : 'ink']} style={i(n)} x={44 + n * 34} y={tops[n]} width="26" height="56" rx="13" />
-              : <ellipse class="line" cx={57 + n * 34} cy="110" rx="7" ry="7" />}
-          </>
-        );
-      })}
-    </>
-  )}
-  {slug === 'motorlog' && (
-    <>
-      <path class="soft" d="M50 168a110 110 0 0 1 220 0q0 8-8 8h-32q-8 0-8-8a62 62 0 0 0-124 0q0 8-8 8H58q-8 0-8-8z" />
-      <path class="ink" d="M50 168a110 110 0 0 1 72-103l17 45a62 62 0 0 0-41 58q0 8-8 8H58q-8 0-8-8z" />
-      <g class="needle"><path class="accent" d="M152 166 208 92l-40 84z" /></g>
-      <ellipse class="ink" cx="160" cy="170" rx="17" ry="14" /><ellipse class="paper" cx="160" cy="170" rx="6" ry="5" />
-    </>
-  )}
-  {slug === 'intervalx' && (
-    <>
-      <g class="ring">
-        {Array.from({ length: 8 }, (_, n) => (
-          <ellipse class={n % 2 ? 'accent' : 'ink'} style={i(n)} cx="160" cy="42" rx={n % 2 ? 10 : 17} ry={n % 2 ? 16 : 26} transform={`rotate(${n * 45} 160 110)`} />
-        ))}
-      </g>
-      <path class="ink" d="M147 92q0-6 6-3l27 17q5 4 0 8l-27 17q-6 3-6-3z" />
     </>
   )}
   {slug === 'pineyro-marketplace' && (
