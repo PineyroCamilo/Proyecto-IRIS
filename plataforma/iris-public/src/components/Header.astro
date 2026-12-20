@@ -1,4 +1,5 @@
 ---
+import { toneOf } from '../lib/tone';
 import { brandIds, productsOf } from '../content/catalog';
 import { brandHref, brandName, href, productHref, productName, t } from '../i18n';
 import { locales, type Locale } from '../i18n/locales';
@@ -60,18 +61,19 @@ const state = (p: string) => (current === null ? undefined : current === p ? 'pa
     <summary aria-label={d.nav.openMenu} data-open={d.nav.openMenu} data-close={d.nav.closeMenu}><span></span><span></span></summary>
     <div class="menu-panel">
       <nav aria-label={d.nav.main}>
-        <ul role="list">
-          {links.map((l, i) => (
-            <li style={`--i:${i}`}>
-              <a href={href(locale, l.path)} aria-current={state(l.path)}>{l.label}</a>
-              {l.path === 'brands/' && (
-                <ul class="menu-brands" role="list">
-                  {brandIds.map((b) => <li><a href={brandHref(locale, b)} aria-current={state(`brands/${b}/`)}><BrandMark brand={b} /><span>{brandName(b)}</span></a></li>)}
-                </ul>
-              )}
-            </li>
+        <ul class="menu-main" role="list">
+          {links.filter((l) => l.path !== 'brands/').map((l, i) => (
+            <li style={`--i:${i}`}><a href={href(locale, l.path)} aria-current={state(l.path)}><span>{l.label}</span><svg class="menu-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a></li>
           ))}
         </ul>
+        <div class="menu-marks-block">
+          <a class="menu-label" href={href(locale, 'brands/')} aria-current={state('brands/')}>{d.nav.brands}</a>
+          <ul class="menu-marks" role="list">
+            {brandIds.map((b) => (
+              <li><a class={`tone-${toneOf[b]}`} href={brandHref(locale, b)} aria-current={state(`brands/${b}/`)}><BrandMark brand={b} /><span><strong>{brandName(b)}</strong><small>{d.brands[b].kind}</small></span><svg class="menu-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a></li>
+            ))}
+          </ul>
+        </div>
       </nav>
       <div class="menu-lang">
         <p>{d.nav.chooseLanguage}</p>

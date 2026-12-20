@@ -91,3 +91,25 @@ summary::-webkit-details-marker { display: none; }
 .motion-toggle { gap: .4em; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 @media (scripting: none) { .motion-toggle { display: none; } }
 @media (max-width: 899px) { .footer { grid-template-columns: 1fr 1fr; } .footer-brand { grid-column: 1 / -1; } }
+
+/* Mobile menu: one type scale, hairlines, brands as cards, languages as pills. */
+.menu-panel { justify-content: flex-start; gap: 40px; padding: 92px var(--gut) calc(32px + env(safe-area-inset-bottom)); }
+.menu-panel nav { display: grid; gap: 40px; }
+.menu-main { border-block-start: 1px solid #f5f1e624; }
+.menu-panel .menu-main a { justify-content: space-between; min-height: 66px; border-block-end: 1px solid #f5f1e624; font: var(--display-weight) 1.875rem/1.150 var(--display); }
+.menu-panel nav a[aria-current]::before { content: none; }
+.menu-panel .menu-main a[aria-current] { color: var(--sage); }
+.menu-arrow { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.500; opacity: .55; }
+:dir(rtl) .menu-arrow { scale: -1 1; }
+.menu-panel .menu-label, .menu-lang p { display: block; min-height: 0; margin-block-end: 14px; font: 500 .8125rem/1.200 var(--text); letter-spacing: .14em; text-transform: uppercase; color: #bcc5b1; text-decoration: none; }
+.menu-marks { display: grid; gap: 10px; }
+.menu-panel .menu-marks a { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 76px; padding: 14px 18px; border-radius: 18px; background: var(--bg); color: var(--fg); font: inherit; }
+.menu-marks svg:not(.menu-arrow) { width: 44px; }
+.menu-marks strong { display: block; font: var(--display-weight) 1.375rem/1.150 var(--display); letter-spacing: var(--tight); }
+.menu-marks small { display: block; margin-block-start: 2px; font-size: .875rem; color: var(--muted); }
+.menu-marks a[aria-current] { box-shadow: inset 0 0 0 2px var(--sage); }
+.menu-lang { border: 0; padding: 0; margin-block-start: auto; }
+.menu-lang ul { gap: 8px; }
+.menu-panel .menu-lang .lang-list a { min-height: 40px; padding: 0 16px; border: 1px solid #f5f1e62e; border-radius: 99px; }
+.menu-lang .lang-list a[aria-current] { background: var(--ivory); color: var(--carbon); border-color: transparent; }
+.menu-lang .lang-list a[aria-current]::before { content: none; }
