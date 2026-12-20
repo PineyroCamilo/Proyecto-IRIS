@@ -8,6 +8,9 @@ Con Node 26.13 o posterior y npm, ejecutar `sh build.sh` desde la raíz. Dejar P
 
 ## Cloudflare Workers
 
+En línea en https://iris-corporativa.pineyrocamilo03.workers.dev (vista previa pública con noindex). El Worker `iris-corporativa` está conectado a este repo con Workers Builds: cada push a main compila con `sh build.sh` y publica con `npx wrangler@4 deploy`, sin pasos manuales.
+
+
 Usar la rama main y la raíz del repositorio. Compilar con `sh build.sh` y publicar con `npx wrangler@4 deploy` en la cuenta de destino. Wrangler solo sirve generado/preview/iris-public/dist. Verificar X-Robots-Tag en /es/ y las aplicaciones desde /es/products/. La vista previa es pública aunque pida a los buscadores que no la indexen.
 
 Se excluyen el panel privado, los documentos internos y el índice de archivos locales del paquete. El historial de Git conserva la entrega anterior.
